@@ -38,16 +38,15 @@ class _CatatanKeuanganPageState extends State<CatatanKeuanganPage> {
   final List _presets = [];
 
   @override
-  bool _isLoading = true; // <-- 1. Variabel _isLoading di luar initState
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
     _catatanKeuangan = CatatanKeuangan(userId: widget.userId);
-    _loadDataDariDatabase(); // <-- 2. Dipanggil di dalam initState()
+    _loadDataDariDatabase(); 
   }
 
-  // 3. Deklarasi fungsinya ditaruh DI LUAR / DI BAWAH initState()
   Future<void> _loadDataDariDatabase() async {
     final data = await _controller.fetchTransactions(widget.userId);
     double totalMasuk = 0;
@@ -1629,7 +1628,7 @@ class _EditPresetPageState extends State<EditPresetPage> {
 }
 
 // =========================================================================
-// WIREFRAME TENGAH: HALAMAN DETAIL TRANSAKSI (EDIT & HAPUS)
+// HALAMAN DETAIL TRANSAKSI (EDIT & HAPUS)
 // =========================================================================
 class DetailTransaksiPage extends StatefulWidget {
   final Map transaksi;
@@ -1773,7 +1772,7 @@ class _DetailTransaksiPageState extends State<DetailTransaksiPage> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            // Kartu Detail Transaksi (Sesuai Wireframe Tengah)
+            // Kartu Detail Transaksi
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -1905,7 +1904,7 @@ class _DetailTransaksiPageState extends State<DetailTransaksiPage> {
             ),
             const SizedBox(height: 24),
 
-            // Tombol Edit & Hapus (Sesuai Wireframe Tengah)
+            // Tombol Edit & Hapus
             Row(
               children: [
                 Expanded(
@@ -1967,7 +1966,7 @@ class _DetailTransaksiPageState extends State<DetailTransaksiPage> {
 }
 
 // =========================================================================
-// WIREFRAME KANAN: HALAMAN EDIT TRANSAKSI (PRE-FILLED DATA SEBELUMNYA)
+// HALAMAN EDIT TRANSAKSI (PRE-FILLED DATA SEBELUMNYA)
 // =========================================================================
 class EditTransaksiPage extends StatefulWidget {
   final Map transaksi;
@@ -2008,7 +2007,7 @@ class _EditTransaksiPageState extends State<EditTransaksiPage> {
   @override
   void initState() {
     super.initState();
-    // Pre-fill seluruh nilai yang telah diinput user sebelumnya (Sesuai Keterangan Wireframe)
+    // Pre-fill seluruh nilai yang telah diinput user sebelumnya
     _jenisTransaksi = widget.transaksi['jenis'] ?? 'Pengeluaran';
     final katAwal = widget.transaksi['kategori'] ?? 'Makanan & Minuman';
     _selectedKategori = _kategoriPengeluaran.contains(katAwal) ? katAwal : 'Lainnya';
@@ -2063,8 +2062,6 @@ class _EditTransaksiPageState extends State<EditTransaksiPage> {
       return;
     }
 
-    setState(() => _isSaving = true);
-
     final rawJumlah = _nominalController.text
         .replaceAll('Rp', '')
         .replaceAll('.', '')
@@ -2096,14 +2093,13 @@ class _EditTransaksiPageState extends State<EditTransaksiPage> {
       deskripsi: _deskripsiController.text.trim(),
     );
 
-    setState(() => _isSaving = false);
-
     if (mounted) {
+      setState(() => _isSaving = false);
       if (res['success'] == true) {
         Navigator.pop(context, {'refresh': true, 'message': res['message']});
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(res['message']), backgroundColor: AppColors.expenseRed),
+          SnackBar(content: Text(res['message'] ?? 'Gagal memperbarui transaksi'), backgroundColor: AppColors.expenseRed),
         );
       }
     }

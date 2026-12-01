@@ -1,5 +1,4 @@
 class User {
-
   final String? _userId;
   final String _namaLengkap;
   final String _username;
@@ -30,15 +29,45 @@ class User {
   String? get nomorTelepon => _nomorTelepon;
   String? get fotoProfil => _fotoProfil;
 
+  // Method copyWith untuk membuat salinan User dengan beberapa field yang diperbarui
+  User copyWith({
+    String? userId,
+    String? namaLengkap,
+    String? username,
+    String? email,
+    String? nomorTelepon,
+    String? fotoProfil,
+  }) {
+    return User(
+      userId: userId ?? _userId,
+      namaLengkap: namaLengkap ?? _namaLengkap,
+      username: username ?? _username,
+      email: email ?? _email,
+      nomorTelepon: nomorTelepon ?? _nomorTelepon,
+      fotoProfil: fotoProfil ?? _fotoProfil,
+    );
+  }
+
   // Factory Constructor dari Response JSON API Login
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      userId: json['user_id']?.toString(),
+      userId: (json['user_id'] ?? json['id'] ?? json['userId'])?.toString(),
       namaLengkap: json['nama_lengkap'] ?? '',
       username: json['username'] ?? '',
       email: json['email'] ?? '',
       nomorTelepon: json['nomor_telepon'],
       fotoProfil: json['foto_profil'],
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'user_id': _userId,
+      'nama_lengkap': _namaLengkap,
+      'username': _username,
+      'email': _email,
+      'no_telp': _nomorTelepon,
+      'foto_profil': _fotoProfil,
+    };
   }
 }

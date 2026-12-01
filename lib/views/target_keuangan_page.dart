@@ -19,7 +19,7 @@ String formatRupiahTarget(double amount) {
 }
 
 // =========================================================================
-// L04-01: DAFTAR TARGET KEUANGAN
+// HALAMAN DAFTAR TARGET KEUANGAN
 // =========================================================================
 class TargetKeuanganPage extends StatefulWidget {
   final String userId;
@@ -96,7 +96,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
         color: AppColors.babyBluePrimary,
         child: Column(
           children: [
-            // 1. KARTU BIRU: Panel Limit Pengeluaran Hari Ini (Di posisi paling atas seperti Saldo Tercatat)
+            // 1. KARTU BIRU: Panel Limit Pengeluaran Hari Ini
             Container(
               margin: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               padding: const EdgeInsets.all(20),
@@ -218,7 +218,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
               ),
             ),
 
-            // 2. TOMBOL AKSI UTAMA: + Tambah Target (Full Width seperti + Catatan Baru)
+            // 2. TOMBOL AKSI UTAMA: + Tambah Target
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SizedBox(
@@ -256,7 +256,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
 
             const SizedBox(height: 18),
 
-            // 3. FILTER CHIPS: Semua / Tabungan / Penghasilan (Persis seperti Filter di Catatan Keuangan)
+            // 3. FILTER CHIPS: Semua / Tabungan / Penghasilan
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
@@ -314,7 +314,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
                                 child: InkWell(
                                   borderRadius: BorderRadius.circular(18),
                                   onTap: () async {
-                                    // Membuka Detail Target (L04-03)
+                                    // Membuka Detail Target
                                     final refresh = await Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -448,7 +448,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
 }
 
 // =========================================================================
-// L04-02: TAMBAH TARGET (DAN MODE EDIT TARGET)
+// HALAMAN TAMBAH TARGET (DAN MODE EDIT TARGET)
 // =========================================================================
 class TambahTargetPage extends StatefulWidget {
   final String userId;
@@ -474,7 +474,7 @@ class _TambahTargetPageState extends State<TambahTargetPage> {
   late TextEditingController _keteranganController;
   DateTime? _tenggat;
   bool _batasiHarian = false;
-  String? _pesanError; // lblPesanError (L04-02)
+  String? _pesanError; // lblPesanError
   bool _isSaving = false;
 
   @override
@@ -659,7 +659,9 @@ class _TambahTargetPageState extends State<TambahTargetPage> {
             TextField(
               controller: _namaController,
               decoration: InputDecoration(
-                hintText: 'Contoh: Laptop Baru',
+                hintText: _jenisTarget == 'Penghasilan'
+                    ? 'Contoh: Freelancer Design'
+                    : 'Contoh: Laptop Baru',
                 filled: true,
                 fillColor: Colors.white,
                 enabledBorder: OutlineInputBorder(
@@ -760,7 +762,7 @@ class _TambahTargetPageState extends State<TambahTargetPage> {
               ),
             ),
 
-            // lblPesanError (L04-02)
+            // lblPesanError
             if (_pesanError != null) ...[
               const SizedBox(height: 6),
               Text(
@@ -884,7 +886,7 @@ class _TambahTargetPageState extends State<TambahTargetPage> {
 }
 
 // =========================================================================
-// L04-03: DETAIL TARGET (STATEFUL AGAR PROGRES LANGSUNG TER-UPDATE)
+// DETAIL TARGET (STATEFUL AGAR PROGRES LANGSUNG TER-UPDATE)
 // =========================================================================
 class DetailTargetPage extends StatefulWidget {
   final TargetKeuangan target;
@@ -1290,7 +1292,7 @@ class _DetailTargetPageState extends State<DetailTargetPage> {
               ),
               const SizedBox(height: 14),
 
-              // btnLimitHarian -> L04-04
+              // btnLimitHarian
               InkWell(
                 onTap: () async {
                   final updated = await Navigator.push(
@@ -1413,7 +1415,7 @@ class _DetailTargetPageState extends State<DetailTargetPage> {
 }
 
 // =========================================================================
-// L04-04: LIMIT PENGELUARAN HARIAN
+// LIMIT PENGELUARAN HARIAN
 // =========================================================================
 class LimitPengeluaranHarianPage extends StatefulWidget {
   final String userId;
@@ -1729,45 +1731,45 @@ class _LimitPengeluaranHarianPageState extends State<LimitPengeluaranHarianPage>
 }
 
 // =========================================================================
-// L04-05: POP-UP & BANNER NOTIFIKASI LIMIT PENGELUARAN (DIAGRAM 2)
+// POP-UP & BANNER NOTIFIKASI LIMIT PENGELUARAN
 // =========================================================================
 Future<void> tampilkanNotifikasiLimitPengeluaran(
   BuildContext context, {
   required Map<String, dynamic> statusLimit,
   VoidCallback? onLihatTransaksi,
 }) async {
+  final bool notifPush = statusLimit['notifPush'] ?? true;
+  if (!notifPush) return;
+
   final double totalHariIni = statusLimit['totalHariIni'] ?? 0.0;
   final double limit = statusLimit['limit'] ?? 100000.0;
   final double sisaLimit = statusLimit['sisaLimit'] ?? 0.0;
   final int persen = statusLimit['persen'] ?? 80;
-  final bool notifPush = statusLimit['notifPush'] ?? true;
   final ratio = limit > 0 ? (totalHariIni / limit).clamp(0.0, 1.0) : 0.0;
 
-  // Banner Push Notifikasi di atas (notifPush)
-  if (notifPush) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
-        backgroundColor: AppColors.textDark,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        content: Row(
-          children: [
-            const Icon(Icons.notifications_active_rounded, color: Color(0xFFFFD54F)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Limit harian hampir tercapai: ${formatRupiahTarget(totalHariIni)} dari ${formatRupiahTarget(limit)}.',
-                style: const TextStyle(color: Colors.white, fontSize: 12),
-              ),
+  // Banner Push Notifikasi
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.only(bottom: 16, left: 16, right: 16),
+      backgroundColor: AppColors.textDark,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      content: Row(
+        children: [
+          const Icon(Icons.notifications_active_rounded, color: Color(0xFFFFD54F)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Limit harian hampir tercapai: ${formatRupiahTarget(totalHariIni)} dari ${formatRupiahTarget(limit)}.',
+              style: const TextStyle(color: Colors.white, fontSize: 12),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 
-  // Pop-up Dialog Peringatan (dlgLimit)
+  // Pop-up Dialog Peringatan
   await showDialog(
     context: context,
     builder: (ctx) => AlertDialog(

@@ -6,7 +6,7 @@ import '../models/target_keuangan.dart';
 typedef ApiResult = Map<String, dynamic>;
 
 class TargetController {
-  // Diagram 1 (Langkah 2-6): ambilDaftarTarget(user_id)
+  // Ambil Daftar Target
   Future<ApiResult> ambilDaftarTarget(String userId) async {
     try {
       final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/target/$userId'));
@@ -34,7 +34,7 @@ class TargetController {
     }
   }
 
-  // Defensive Programming (L04-02 lblPesanError & Diagram 1 Langkah 13)
+  // Defensive Programming
   String? validasiDataTarget({
     required String namaTarget,
     required String nominalText,
@@ -62,7 +62,7 @@ class TargetController {
     return null;
   }
 
-  // Diagram 1 (Langkah 12-24): simpanTarget(...)
+  // Simpan Target
   Future<ApiResult> simpanTarget({
     required String userId,
     required String jenis,
@@ -97,7 +97,7 @@ class TargetController {
     }
   }
 
-  // Edit Target (L04-03 btnEdit)
+  // Edit Target
   Future<ApiResult> updateTarget({
     required int targetId,
     required String jenis,
@@ -129,7 +129,7 @@ class TargetController {
     }
   }
 
-  // Hapus Target (L04-03 btnHapus)
+  // Hapus Target
   Future<ApiResult> deleteTarget(int targetId) async {
     try {
       final response = await http.delete(Uri.parse('${ApiConfig.baseUrl}/target/$targetId'));
@@ -139,7 +139,7 @@ class TargetController {
     }
   }
 
-  // Simpan Pengaturan Limit Harian (L04-04)
+  // Simpan Pengaturan Limit Harian
   Future<ApiResult> saveLimitHarian({
     required String userId,
     required bool isAktif,
@@ -165,7 +165,7 @@ class TargetController {
     }
   }
 
-  // Diagram 2 (Langkah 6-13): Cek apakah pengeluaran hari ini >= ambang limit
+  // Cek apakah pengeluaran hari ini >= ambang limit
   Future<ApiResult> cekStatusLimitHarian(String userId) async {
     final data = await ambilDaftarTarget(userId);
     if (data['success'] != true) return {'mendekatiLimit': false};
@@ -193,7 +193,7 @@ class TargetController {
     }
     return {'mendekatiLimit': false};
   }
-// Tambah Progres Nominal Terkumpul dari Detail Target (L04-03)
+// Tambah Progres Nominal Terkumpul dari Detail Target
   Future<ApiResult> tambahProgresTarget({
     required int targetId,
     required double tambahanNominal,

@@ -152,7 +152,7 @@ class CatatanController {
   } 
 
 //=========================================================================
-//SEQUENCE DIAGRAM: simpanEdit() & deleteTransaksi()
+// Edit & Delete Transaksi
 //=========================================================================
 
   Future<Map<String, dynamic>> simpanEdit({
@@ -181,7 +181,7 @@ class CatatanController {
           'jumlah': jumlah,
           'kategori': jenisBaru == 'Pemasukan' ? 'Pemasukan' : kategori,
           'tanggal': tanggalStr,
-          'date': tanggalStr, // <-- TAMBAHKAN INI (opsional, aman)
+          'date': tanggalStr,
           'deskripsi': deskripsi ?? '',
         }),
       );
@@ -282,7 +282,7 @@ class CatatanController {
     } catch (_) {}
   }
 
-  // 6. Eksekusi Input Cepat dari Preset (Sequence Diagram Langkah 4-12)
+  // 6. Eksekusi Input Cepat dari Preset
   Future executeQuickInput(int presetId) async {
     try {
       final response = await http.post(

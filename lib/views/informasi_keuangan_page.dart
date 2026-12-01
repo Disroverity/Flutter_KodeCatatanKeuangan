@@ -5,7 +5,7 @@ import 'catatan_page.dart';
 import '../controllers/profil_controller.dart';
 
 // =========================================================================
-// L03-01: PAGE INFORMASI KEUANGAN UTAMA
+// HALAMAN INFORMASI KEUANGAN UTAMA
 // =========================================================================
 class InformasiKeuanganPage extends StatefulWidget {
   final String userId;
@@ -45,7 +45,6 @@ class _InformasiKeuanganPageState extends State<InformasiKeuanganPage> {
     _muatDataPeriode(_selectedPeriode);
   }
 
-  // Langkah 2-5 & 8-11 Sequence Diagram
   Future<void> _muatDataPeriode(String periode) async {
     setState(() => _isLoading = true);
     final res = await _controller.loadDashboardData(widget.userId, periode);
@@ -151,7 +150,7 @@ class _InformasiKeuanganPageState extends State<InformasiKeuanganPage> {
               ),
               const SizedBox(height: 16),
 
-              // 3 Kartu Mini: Pemasukan, Pengeluaran, Saldo (Sesuai Wireframe Kiri)
+              // 3 Kartu Mini: Pemasukan, Pengeluaran, Saldo
               Row(
                 children: [
                   Expanded(
@@ -214,7 +213,7 @@ class _InformasiKeuanganPageState extends State<InformasiKeuanganPage> {
                             color: AppColors.textDark,
                           ),
                         ),
-                        // Btn_Detail: Lihat detail -> L03-02
+                        // Btn_Detail: Lihat detail 
                         InkWell(
                           onTap: () {
                             Navigator.push(
@@ -404,7 +403,7 @@ class _InformasiKeuanganPageState extends State<InformasiKeuanganPage> {
 }
 
 // =========================================================================
-// L03-02: PAGE DETAIL GRAFIK & EKSPOR
+// HALAMAN DETAIL GRAFIK & EKSPOR
 // =========================================================================
 class DetailGrafikPage extends StatefulWidget {
   final String userId;
@@ -643,7 +642,7 @@ class _DetailGrafikPageState extends State<DetailGrafikPage> {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         child: Column(
           children: [
-            // Picker_Date: Range Kalender (Sesuai Wireframe Kanan Atas)
+            // Picker_Date: Range Kalender
             InkWell(
               onTap: _pilihRentangTanggal,
               borderRadius: BorderRadius.circular(14),
@@ -685,7 +684,7 @@ class _DetailGrafikPageState extends State<DetailGrafikPage> {
                     color: AppColors.babyBluePrimary),
               )
             else ...[
-              // Kartu 1: Donut Chart + Legenda di Samping Kanan (Sesuai Wireframe Kanan Atas)
+              // Kartu 1: Donut Chart + Legenda di Samping Kanan
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -789,7 +788,7 @@ class _DetailGrafikPageState extends State<DetailGrafikPage> {
               ),
               const SizedBox(height: 16),
 
-              // Kartu 2: Bar Chart Pengeluaran per Kategori (Sesuai Wireframe Kanan Bawah)
+              // Kartu 2: Bar Chart Pengeluaran per Kategori
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -891,7 +890,7 @@ class _DetailGrafikPageState extends State<DetailGrafikPage> {
               ),
               const SizedBox(height: 24),
 
-              // Tombol Btn_CSV & Btn_PDF (Sesuai Wireframe Kanan Bawah)
+              // Tombol Btn_CSV & Btn_PDF
               Row(
                 children: [
                   Expanded(

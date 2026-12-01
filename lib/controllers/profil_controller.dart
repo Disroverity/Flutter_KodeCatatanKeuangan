@@ -18,7 +18,7 @@ class ProfilController {
     }
   }
 
-  // Validasi Edit Profil (Alt 1 & Alt 3 pada UC 5)
+  // Validasi Edit Profil
   String? validateProfileData({
     required String namaLengkap,
     required String email,
@@ -37,7 +37,7 @@ class ProfilController {
     return null;
   }
 
-  // Diagram 1 (Langkah 5-10): updateProfile(...)
+  // Update Profil
   Future<ProfilResult> updateProfile({
     required String userId,
     required String namaLengkap,
@@ -62,7 +62,7 @@ class ProfilController {
     }
   }
 
-  // Validasi Ubah Password (Alt 2 & Alt 3 pada UC 5)
+  // Validasi Ubah Password
   String? validatePasswordInput({
     required String passLama,
     required String passBaru,
@@ -77,7 +77,7 @@ class ProfilController {
     return null;
   }
 
-  // Diagram 2 (Langkah 5-12): changePassword(...)
+  // Ubah Password
   Future<ProfilResult> changePassword({
     required String userId,
     required String passLama,
@@ -100,7 +100,7 @@ class ProfilController {
     }
   }
 
-  // Simpan Toggle Notifikasi (L05-01-06)
+  // Simpan Toggle Notifikasi
   Future<ProfilResult> updateNotifikasi(String userId, bool aktif) async {
     try {
       final response = await http.put(

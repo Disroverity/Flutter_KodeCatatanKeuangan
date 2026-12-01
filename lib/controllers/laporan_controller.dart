@@ -53,7 +53,7 @@ class LaporanController {
     );
   }
 
-  // Langkah 15-17: filterByCustomDateRange(startDate, endDate)
+  // filterByCustomDateRange(startDate, endDate)
   Future<Map<String, dynamic>> filterByCustomDateRange(
       String userId, DateTime startDate, DateTime endDate) async {
     String fmt(DateTime d) =>
@@ -138,7 +138,7 @@ class LaporanController {
     return fileName;
   }
 
-  // Langkah 21-23: exportToPDF() -> generateFileDocument()
+  // exportToPDF() -> generateFileDocument()
   Future<String> exportToPDF({
     required double totalPemasukan,
     required double totalPengeluaran,
@@ -165,9 +165,9 @@ class LaporanController {
       return 'Rp $res';
     }
 
+// Fungsi untuk membersihkan teks dari karakter yang tidak diinginkan sebelum dimasukkan ke PDF
     String bersihkanTeksPdf(dynamic input) {
       final raw = (input ?? '-').toString();
-      // Ganti bullet / karakter non-ASCII aneh dengan '-' atau spasi agar tidak jadi kotak silang [X]
       final normalized = raw
           .replaceAll('•', '-')
           .replaceAll('·', '-')

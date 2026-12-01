@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import '../models/user.dart';
 import 'catatan_page.dart';
 import '../controllers/catatan_controller.dart';
+import '../controllers/profil_controller.dart';
+import '../utils/session_manager.dart';
 import 'informasi_keuangan_page.dart';
+import '../controllers/target_controller.dart';
 import 'target_keuangan_page.dart';
 import 'profil_page.dart';
 
@@ -18,38 +21,95 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 2; // Indeks 2 = Beranda (Aktif)
   bool _isSaldoHidden = false;
+  bool _hasLimitAlert = false;
 
   // List transaksi dikosongkan agar awalnya muncul Empty State
   final List _transactions = [];
-
-  // --- TARUH DI SINI (TEPAT DI BAWAH _transactions) ---
   final CatatanController _catatanController = CatatanController();
+  final ProfilController _profilController = ProfilController();
+  final TargetController _targetController = TargetController();
+  late String _namaSapaan;
 
   @override
   void initState() {
     super.initState();
+    _namaSapaan = widget.user?.namaLengkap ?? widget.user?.username ?? 'User';
     _loadHomeData();
   }
 
   Future<void> _loadHomeData() async {
-    final userId = widget.user?.userId.toString() ?? '1';
-    final data = await _catatanController.fetchTransactions(userId);
-    if (mounted) {
-      setState(() {
-        _transactions.clear();
-        for (var tx in data) {
-          final tgl = tx['tanggal'] as DateTime;
-          _transactions.add({
-            'nama_catatan': tx['nama_catatan'],
-            'jenis': tx['jenis'],
-            'jumlah': (tx['jumlah'] as double).toInt(),
-            'tanggal': '${tgl.day}/${tgl.month}/${tgl.year}',
-            'icon': tx['jenis'] == 'Pemasukan'
-                ? Icons.account_balance_wallet_outlined
-                : Icons.receipt_long_outlined,
+      final rawId = widget.user?.userId;
+      final userId = (rawId != null && rawId.isNotEmpty && rawId != 'null')
+          ? rawId
+          : 'USR-001';
+
+      final profilRes = await _profilController.getProfil(userId);
+      if (mounted && profilRes['success'] == true && profilRes['profil'] != null) {
+        final namaBaru = profilRes['profil']['nama_lengkap']?.toString();
+        if (namaBaru != null && namaBaru.trim().isNotEmpty) {
+          await SessionManager.updateNamaLengkap(namaBaru.trim());
+          setState(() {
+            _namaSapaan = namaBaru.trim();
           });
         }
-      });
+      }
+
+      final data = await _catatanController.fetchTransactions(userId);
+      debugPrint('DEBUG HomePage userId: $userId | jumlah tx: ${data.length}');
+      if (mounted) {
+        setState(() {
+          _transactions.clear();
+          for (var tx in data) {
+            final rawTgl = tx['tanggal'];
+            final DateTime tgl = rawTgl is DateTime
+                ? rawTgl
+                : DateTime.tryParse(rawTgl?.toString() ?? '') ?? DateTime.now();
+
+            final int nominal = (tx['jumlah'] is num)
+                ? (tx['jumlah'] as num).toInt()
+                : (double.tryParse(tx['jumlah']?.toString() ?? '0')?.toInt() ?? 0);
+
+            _transactions.add({
+              'nama_catatan': tx['nama_catatan'] ?? '-',
+              'jenis': tx['jenis'] ?? 'Pengeluaran',
+              'jumlah': nominal,
+              'tanggal': '${tgl.day}/${tgl.month}/${tgl.year}',
+              'icon': tx['jenis'] == 'Pemasukan'
+                  ? Icons.account_balance_wallet_outlined
+                  : Icons.receipt_long_outlined,
+            });
+          }
+        });
+      }
+      await _cekBadgeLimit();
+  }
+
+Future<void> _cekBadgeLimit({bool tampilkanJikaAda = false}) async {
+    final status = await _targetController.cekStatusLimitHarian(_activeUserId);
+    if (!mounted) return;
+
+    final adaAlert =
+        status['mendekatiLimit'] == true && status['notifPush'] != false;
+
+    setState(() {
+      _hasLimitAlert = adaAlert;
+    });
+
+    if (tampilkanJikaAda) {
+      if (adaAlert) {
+        await tampilkanNotifikasiLimitPengeluaran(
+          context,
+          statusLimit: status,
+          onLihatTransaksi: () => setState(() => _currentIndex = 0),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Belum ada peringatan limit harian saat ini.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
@@ -85,7 +145,7 @@ class _HomePageState extends State<HomePage> {
       // AppBar utama hanya ditampilkan saat di tab Beranda (index 2)
       // karena CatatanKeuanganPage sudah memiliki AppBar sendiri
       appBar: _currentIndex == 2
-          ? AppBar(
+        ? AppBar(
               backgroundColor: AppColors.creamBackground,
               elevation: 0,
               title: const Text(
@@ -98,11 +158,50 @@ class _HomePageState extends State<HomePage> {
               ),
               actions: [
                 IconButton(
-                  icon: const Icon(
-                    Icons.notifications_none_rounded,
-                    color: AppColors.textDark,
+                  tooltip: 'Notifikasi & Limit Harian',
+                  onPressed: () => _cekBadgeLimit(tampilkanJikaAda: true),
+                  icon: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(
+                        Icons.notifications_none_rounded,
+                        color: AppColors.textDark,
+                      ),
+                      if (_hasLimitAlert)
+                        Positioned(
+                          right: -3,
+                          top: -2,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 1,
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 15,
+                              minHeight: 15,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.expenseRed,
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(
+                                color: AppColors.creamBackground,
+                                width: 1.2,
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Text(
+                              '1',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                height: 1.1,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                  onPressed: () {},
                 ),
               ],
             )
@@ -114,38 +213,52 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // Mengatur tampilan berdasarkan tab navigasi yang dipilih
-Widget _buildBodyContent() {
+  String get _activeUserId {
+    final id = widget.user?.userId;
+    if (id == null || id.trim().isEmpty || id == 'null') {
+      return 'USR-001';
+    }
+    return id.trim();
+  }
+
+  Future<void> _handleNamaUpdated(String namaBaru) async {
+    final cleanNama = namaBaru.trim();
+    if (cleanNama.isEmpty) return;
+
+    await SessionManager.updateNamaLengkap(cleanNama);
+    if (!mounted) return;
+    setState(() {
+      _namaSapaan = cleanNama;
+    });
+  }
+
+  Widget _buildBodyContent() {
     switch (_currentIndex) {
       case 0:
-        // Tab Catatan (Pojok Kiri Bawah) -> Menampilkan UI Catatan Keuangan
-        return CatatanKeuanganPage(
-          userId: widget.user?.userId.toString() ?? 'USR-001',
-        );
+        // Tab Catatan: menampilkan halaman kelola transaksi dan preset.
+        return CatatanKeuanganPage(userId: _activeUserId);
       case 1:
-        // Tab Grafik -> Menampilkan UI Informasi Keuangan (Use Case 3)
-        return InformasiKeuanganPage(
-          userId: widget.user?.userId.toString() ?? 'USR-001',
-        );
+        // Tab Grafik: menampilkan ringkasan dan grafik informasi keuangan.
+        return InformasiKeuanganPage(userId: _activeUserId);
       case 2:
-        // Tab Beranda
+        // Tab Beranda: menampilkan ringkasan saldo atau empty state.
         return _transactions.isNotEmpty
             ? _buildPopulatedState()
             : _buildEmptyState();
       case 3:
-        return TargetKeuanganPage(userId: widget.user?.userId.toString() ?? 'USR-001',);
+        // Tab Target: menampilkan target keuangan dan batas pengeluaran harian.
+        return TargetKeuanganPage(userId: _activeUserId);
       default:
+        // Tab Profil: menampilkan pengaturan akun dan menyinkronkan nama sapaan.
         return ProfilPage(
-            userId: widget.user?.userId.toString() ?? 'USR-001',
-            username: widget.user?.username ?? 'User', // sesuaikan jika nama field username di HomePage berbeda
-          );
+          userId: _activeUserId,
+          username: _namaSapaan,
+          onNamaUpdated: _handleNamaUpdated,
+        );
     }
   }
 
-  // L01-01: Empty State (Warna Cream & Biru Muda Halus)
   Widget _buildEmptyState() {
-    String userName = widget.user?.namaLengkap ?? 'User';
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32.0),
       child: Column(
@@ -156,7 +269,7 @@ Widget _buildBodyContent() {
             child: Padding(
               padding: const EdgeInsets.only(top: 12.0),
               child: Text(
-                'Halo, $userName!',
+                'Halo, $_namaSapaan!',
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -229,7 +342,6 @@ Widget _buildBodyContent() {
     );
   }
 
-  // L01-02: Populated State (Warna Cream & Biru Muda Halus)
   Widget _buildPopulatedState() {
     String userName = widget.user?.namaLengkap ?? 'User';
 
@@ -239,7 +351,7 @@ Widget _buildBodyContent() {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Halo, $userName!',
+            'Halo, $_namaSapaan!',
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,

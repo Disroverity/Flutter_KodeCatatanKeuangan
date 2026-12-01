@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../controllers/auth_controller.dart';
 import 'home_page.dart';
+import '../models/user.dart';
+import '../utils/session_manager.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({Key? key}) : super(key: key);
@@ -22,7 +24,7 @@ class _AuthPageState extends State<AuthPage> {
   final TextEditingController _regPasswordController = TextEditingController();
   final TextEditingController _regConfPasswordController = TextEditingController();
 
-void _handleLogin() async {
+  void _handleLogin() async {
     String username = _loginUsernameController.text.trim();
     String password = _loginPasswordController.text.trim();
 
@@ -33,19 +35,25 @@ void _handleLogin() async {
 
     setState(() => _isLoading = true);
     final res = await _authController.login(username, password);
-    
-    // Cek apakah widget masih aktif di layar
+
     if (!mounted) return;
     setState(() => _isLoading = false);
 
     if (res['success']) {
-      _showSnackBar('Login Berhasil! Selamat datang ${res['user'].namaLengkap}');
+      final User loggedInUser = res['user'];
+      try {
+        await SessionManager.saveLoginSession(loggedInUser);
+      } catch (e) {
+        debugPrint('Session error: $e');
+      }
 
-      // Pindah ke HomePage dan hapus history AuthPage
+      if (!mounted) return;
+      _showSnackBar('Login Berhasil! Selamat datang ${loggedInUser.namaLengkap}');
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => HomePage(user: res['user']),
+          builder: (context) => HomePage(user: loggedInUser),
         ),
       );
     } else {

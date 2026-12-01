@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../controllers/profil_controller.dart';
 import 'catatan_page.dart'; // Menggunakan AppColors
+import '../utils/session_manager.dart';
+import 'auth_page.dart';
 
-// Helper tampilan avatar profil (L05-01-01 & L05-02-01)
+// Helper tampilan avatar profil
 Widget buildAvatarWidget(String avatarKey, {double radius = 38}) {
   final Map<String, Map<String, dynamic>> avatars = {
     'avatar_1': {'icon': Icons.person_rounded, 'bg': AppColors.babyBluePrimary},
@@ -25,18 +27,20 @@ Widget buildAvatarWidget(String avatarKey, {double radius = 38}) {
 }
 
 // =========================================================================
-// L05-01: HALAMAN PROFILE UTAMA
+// HALAMAN PROFILE UTAMA
 // =========================================================================
 class ProfilPage extends StatefulWidget {
   final String userId;
   final String username;
   final VoidCallback? onLogout;
+  final ValueChanged<String>? onNamaUpdated;
 
   const ProfilPage({
     super.key,
     this.userId = 'USR-001',
     this.username = 'User',
     this.onLogout,
+    this.onNamaUpdated,
   });
 
   @override
@@ -76,13 +80,15 @@ class _ProfilPageState extends State<ProfilPage> {
           _notifAktif = p['notif_aktif'] == 1 || p['notif_aktif'] == true;
           _isLoading = false;
         });
+        await SessionManager.updateNamaLengkap(_namaLengkap);
+        widget.onNamaUpdated?.call(_namaLengkap);
       } else {
         setState(() => _isLoading = false);
       }
     }
   }
 
-  // L05-01-06: Dialog Pengaturan Notifikasi
+  // Dialog Pengaturan Notifikasi
   void _tampilkanDialogNotifikasi() {
     showDialog(
       context: context,
@@ -124,7 +130,7 @@ class _ProfilPageState extends State<ProfilPage> {
     );
   }
 
-  // L05-01-07: Dialog Tentang Aplikasi
+  // Dialog Tentang Aplikasi
   void _tampilkanTentangAplikasi() {
     showDialog(
       context: context,
@@ -182,10 +188,14 @@ class _ProfilPageState extends State<ProfilPage> {
                 aksi: 'Logout dari Aplikasi',
                 detail: 'Pengguna keluar dari sesi',
               );
+              await SessionManager.clearSession();
               if (widget.onLogout != null) {
                 widget.onLogout!();
               } else if (mounted) {
-                Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(builder: (_) => const AuthPage()),
+                  (route) => false,
+                );
               }
             },
             style: ElevatedButton.styleFrom(
@@ -283,7 +293,7 @@ class _ProfilPageState extends State<ProfilPage> {
               ),
               const SizedBox(height: 20),
 
-              // L05-01-04: Edit Profil -> L05-02
+              // Edit Profil
               _buildMenuTile(
                 icon: Icons.edit_note_rounded,
                 title: 'Edit Profil',
@@ -307,7 +317,7 @@ class _ProfilPageState extends State<ProfilPage> {
               ),
               const SizedBox(height: 12),
 
-              // L05-01-05: Ubah Password -> L05-03
+              // Ubah Password 
               _buildMenuTile(
                 icon: Icons.lock_outline_rounded,
                 title: 'Ubah Password',
@@ -326,7 +336,7 @@ class _ProfilPageState extends State<ProfilPage> {
               ),
               const SizedBox(height: 12),
 
-              // Menu Tambahan: Log Aktivitas Sinkron & Aktual per Detik
+              // Log Aktivitas Sinkron & Aktual per Detik
               _buildMenuTile(
                 icon: Icons.history_rounded,
                 title: 'Log Aktivitas',
@@ -346,7 +356,7 @@ class _ProfilPageState extends State<ProfilPage> {
               ),
               const SizedBox(height: 12),
 
-              // L05-01-06: Notifikasi
+              // Notifikasi
               _buildMenuTile(
                 icon: Icons.notifications_none_rounded,
                 title: 'Notifikasi',
@@ -355,7 +365,7 @@ class _ProfilPageState extends State<ProfilPage> {
               ),
               const SizedBox(height: 12),
 
-              // L05-01-07: Tentang Aplikasi
+              // Tentang Aplikasi
               _buildMenuTile(
                 icon: Icons.info_outline_rounded,
                 title: 'Tentang Aplikasi',
@@ -470,7 +480,7 @@ class _ProfilPageState extends State<ProfilPage> {
 }
 
 // =========================================================================
-// L05-02: HALAMAN EDIT PROFILE
+// HALAMAN EDIT PROFIL
 // =========================================================================
 class EditProfilPage extends StatefulWidget {
   final String userId;
@@ -510,7 +520,7 @@ class _EditProfilPageState extends State<EditProfilPage> {
     _selectedAvatar = widget.initialFoto;
   }
 
-  // L05-02-02: Ubah Foto (Memilih Avatar Profil)
+  // Ubah Foto (Memilih Avatar Profil)
   void _pilihAvatar() {
     showModalBottomSheet(
       context: context,
@@ -622,7 +632,7 @@ class _EditProfilPageState extends State<EditProfilPage> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            // L05-02-01 & L05-02-02: Foto Profil & Tombol Ubah Foto
+            // Profil & Tombol Ubah Foto
             Center(
               child: Column(
                 children: [
@@ -643,7 +653,7 @@ class _EditProfilPageState extends State<EditProfilPage> {
             ),
             const SizedBox(height: 24),
 
-            // L05-02-03: Nama Lengkap
+            // Nama Lengkap
             _buildInputLabel('Nama Lengkap'),
             TextField(
               controller: _namaController,
@@ -651,7 +661,7 @@ class _EditProfilPageState extends State<EditProfilPage> {
             ),
             const SizedBox(height: 16),
 
-            // L05-02-04: Email
+            // Email
             _buildInputLabel('Email'),
             TextField(
               controller: _emailController,
@@ -660,7 +670,7 @@ class _EditProfilPageState extends State<EditProfilPage> {
             ),
             const SizedBox(height: 16),
 
-            // L05-02-05: Nomor Telepon
+            // Nomor Telepon
             _buildInputLabel('Nomor Telepon'),
             TextField(
               controller: _telpController,
@@ -669,7 +679,7 @@ class _EditProfilPageState extends State<EditProfilPage> {
             ),
             const SizedBox(height: 28),
 
-            // L05-02-06 (Batal) & L05-02-07 (Simpan)
+            // Batal & Simpan
             Row(
               children: [
                 Expanded(
@@ -744,7 +754,7 @@ class _EditProfilPageState extends State<EditProfilPage> {
 }
 
 // =========================================================================
-// L05-03: HALAMAN UBAH PASSWORD
+// HALAMAN UBAH PASSWORD
 // =========================================================================
 class UbahPasswordPage extends StatefulWidget {
   final String userId;
@@ -834,7 +844,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // L05-03-01: Password Lama
+            // Password Lama
             const Text('Password Lama',
                 style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textDark, fontSize: 14)),
             const SizedBox(height: 6),
@@ -849,7 +859,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
             ),
             const SizedBox(height: 16),
 
-            // L05-03-02: Password Baru
+            // Password Baru
             const Text('Password Baru',
                 style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textDark, fontSize: 14)),
             const SizedBox(height: 6),
@@ -864,7 +874,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
             ),
             const SizedBox(height: 16),
 
-            // L05-03-03: Konfirmasi Password Baru
+            // Konfirmasi Password Baru
             const Text('Konfirmasi Password Baru',
                 style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textDark, fontSize: 14)),
             const SizedBox(height: 6),
@@ -879,7 +889,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
             ),
             const SizedBox(height: 28),
 
-            // L05-03-05 (Batal) & L05-03-06 (Simpan)
+            // Batal & Simpan
             Row(
               children: [
                 Expanded(
@@ -932,7 +942,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
       hintText: hint,
       filled: true,
       fillColor: Colors.white,
-      // L05-03-04: Ikon mata
+      // Ikon mata
       suffixIcon: IconButton(
         icon: Icon(
           obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
@@ -953,7 +963,7 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
 }
 
 // =========================================================================
-// MENU TAMBAHAN: HALAMAN LOG AKTIVITAS SINKRON & REAL-TIME (PER DETIK)
+// HALAMAN LOG AKTIVITAS SINKRON & REAL-TIME (PER DETIK)
 // =========================================================================
 class ActivityLogPage extends StatefulWidget {
   final String userId;
