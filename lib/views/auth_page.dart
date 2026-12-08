@@ -5,7 +5,7 @@ import '../models/user.dart';
 import '../utils/session_manager.dart';
 
 class AuthPage extends StatefulWidget {
-  const AuthPage({Key? key}) : super(key: key);
+  const AuthPage({super.key});
 
   @override
   State<AuthPage> createState() => _AuthPageState();

@@ -8,16 +8,12 @@ class CatatanKeuangan {
 
   // Constructor
   CatatanKeuangan({
-    int? catatanId,
-    required String userId,
-    double totalPemasukan = 0.0,
-    double totalPengeluaran = 0.0,
-    double saldo = 0.0,
-  })  : _catatanId = catatanId,
-        _userId = userId,
-        _totalPemasukan = totalPemasukan,
-        _totalPengeluaran = totalPengeluaran,
-        _saldo = saldo;
+    this._catatanId,
+    required this._userId,
+    this._totalPemasukan = 0.0,
+    this._totalPengeluaran = 0.0,
+    this._saldo = 0.0,
+  });
 
   // Public Getters (+)
   int? get catatanId => _catatanId;

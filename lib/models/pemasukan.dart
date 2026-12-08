@@ -9,18 +9,13 @@ class Pemasukan {
 
   // Constructor
   Pemasukan({
-    int? pemasukanId,
-    required int catatanId,
-    required double jumlah,
-    required DateTime date,
-    String? deskripsi,
-    required String namaCatatan,
-  })  : _pemasukanId = pemasukanId,
-        _catatanId = catatanId,
-        _jumlah = jumlah,
-        _date = date,
-        _deskripsi = deskripsi,
-        _namaCatatan = namaCatatan;
+    this._pemasukanId,
+    required this._catatanId,
+    required this._jumlah,
+    required this._date,
+    this._deskripsi,
+    required this._namaCatatan,
+  });
 
   // Public Getters (+)
   int? get pemasukanId => _pemasukanId;

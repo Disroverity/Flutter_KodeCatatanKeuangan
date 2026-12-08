@@ -109,7 +109,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.babyBluePrimary.withOpacity(0.25),
+                    color: AppColors.babyBluePrimary.withValues(alpha: 0.25),
                     blurRadius: 12,
                     offset: const Offset(0, 6),
                   ),
@@ -168,7 +168,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.25),
+                            color: Colors.white.withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Text(
@@ -208,7 +208,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
                     child: LinearProgressIndicator(
                       value: limitRatio,
                       minHeight: 8,
-                      backgroundColor: Colors.white.withOpacity(0.3),
+                      backgroundColor: Colors.white.withValues(alpha: 0.3),
                       valueColor: AlwaysStoppedAnimation<Color>(
                         limitRatio >= (_ambangPersen / 100) ? const Color(0xFFFFD54F) : Colors.white,
                       ),
@@ -841,7 +841,7 @@ class _TambahTargetPageState extends State<TambahTargetPage> {
                     ),
                     Switch(
                       value: _batasiHarian,
-                      activeColor: AppColors.babyBluePrimary,
+                      activeThumbColor: AppColors.babyBluePrimary,
                       onChanged: (val) => setState(() => _batasiHarian = val),
                     ),
                   ],
@@ -1552,7 +1552,7 @@ class _LimitPengeluaranHarianPageState extends State<LimitPengeluaranHarianPage>
                   ),
                   Switch(
                     value: _aktifLimit,
-                    activeColor: Colors.white,
+                    activeThumbColor: Colors.white,
                     activeTrackColor: Colors.white38,
                     onChanged: (val) => setState(() => _aktifLimit = val),
                   ),
@@ -1644,7 +1644,7 @@ class _LimitPengeluaranHarianPageState extends State<LimitPengeluaranHarianPage>
                   ),
                   Switch(
                     value: _notifPush,
-                    activeColor: AppColors.babyBluePrimary,
+                    activeThumbColor: AppColors.babyBluePrimary,
                     onChanged: (val) => setState(() => _notifPush = val),
                   ),
                 ],

@@ -531,7 +531,7 @@ class _CatatanKeuanganPageState extends State<CatatanKeuanganPage> {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.babyBluePrimary.withOpacity(0.25),
+                  color: AppColors.babyBluePrimary.withValues(alpha: 0.25),
                   blurRadius: 12,
                   offset: const Offset(0, 6),
                 ),
@@ -560,7 +560,7 @@ class _CatatanKeuanganPageState extends State<CatatanKeuanganPage> {
                     horizontal: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -747,7 +747,7 @@ class _CatatanKeuanganPageState extends State<CatatanKeuanganPage> {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.03),
+                                color: Colors.black.withValues(alpha: 0.03),
                                 blurRadius: 8,
                                 offset: const Offset(0, 3),
                               ),
@@ -1795,7 +1795,7 @@ class _DetailTransaksiPageState extends State<DetailTransaksiPage> {
                 border: Border.all(color: AppColors.creamCard, width: 1.5),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.03),
+                    color: Colors.black.withValues(alpha: 0.03),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -2244,7 +2244,7 @@ class _EditTransaksiPageState extends State<EditTransaksiPage> {
               ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
-                value: _selectedKategori,
+                initialValue: _selectedKategori,
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Colors.white,

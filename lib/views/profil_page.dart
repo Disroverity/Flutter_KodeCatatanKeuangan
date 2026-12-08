@@ -106,7 +106,7 @@ class _ProfilPageState extends State<ProfilPage> {
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
             subtitle: const Text('Aktifkan pengingat limit pengeluaran & target',
                 style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
-            activeColor: AppColors.babyBluePrimary,
+            activeThumbColor: AppColors.babyBluePrimary,
             value: _notifAktif,
             onChanged: (val) async {
               setDialogState(() => _notifAktif = val);
@@ -447,7 +447,7 @@ class _ProfilPageState extends State<ProfilPage> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                             decoration: BoxDecoration(
-                              color: AppColors.incomeGreen.withOpacity(0.15),
+                              color: AppColors.incomeGreen.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(

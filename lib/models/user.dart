@@ -8,18 +8,13 @@ class User {
 
   // Constructor
   User({
-    String? userId,
-    required String namaLengkap,
-    required String username,
-    required String email,
-    String? nomorTelepon,
-    String? fotoProfil,
-  })  : _userId = userId,
-        _namaLengkap = namaLengkap,
-        _username = username,
-        _email = email,
-        _nomorTelepon = nomorTelepon,
-        _fotoProfil = fotoProfil;
+    this._userId,
+    required this._namaLengkap,
+    required this._username,
+    required this._email,
+    this._nomorTelepon,
+    this._fotoProfil,
+  });
 
   // Public Getters (+)
   String? get userId => _userId;
