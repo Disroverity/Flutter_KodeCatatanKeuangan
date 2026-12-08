@@ -8,6 +8,7 @@ import 'informasi_keuangan_page.dart';
 import '../controllers/target_controller.dart';
 import 'target_keuangan_page.dart';
 import 'profil_page.dart';
+import 'auth_page.dart';
 
 class HomePage extends StatefulWidget {
   final User? user;
@@ -38,10 +39,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _loadHomeData() async {
-      final rawId = widget.user?.userId;
-      final userId = (rawId != null && rawId.isNotEmpty && rawId != 'null')
-          ? rawId
-          : 'USR-001';
+    final userId = widget.user?.userId;
+    if (userId == null || userId.isEmpty || userId == 'null') {
+      await SessionManager.clearSession();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const AuthPage()), (_) => false);
+      return;
+    }
 
       final profilRes = await _profilController.getProfil(userId);
       if (mounted && profilRes['success'] == true && profilRes['profil'] != null) {
@@ -55,7 +60,6 @@ class _HomePageState extends State<HomePage> {
       }
 
       final data = await _catatanController.fetchTransactions(userId);
-      debugPrint('DEBUG HomePage userId: $userId | jumlah tx: ${data.length}');
       if (mounted) {
         setState(() {
           _transactions.clear();
@@ -216,7 +220,7 @@ Future<void> _cekBadgeLimit({bool tampilkanJikaAda = false}) async {
   String get _activeUserId {
     final id = widget.user?.userId;
     if (id == null || id.trim().isEmpty || id == 'null') {
-      return 'USR-001';
+      return '';
     }
     return id.trim();
   }

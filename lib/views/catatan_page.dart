@@ -20,7 +20,7 @@ class AppColors {
 class CatatanKeuanganPage extends StatefulWidget {
   final String userId;
 
-  const CatatanKeuanganPage({super.key, this.userId = 'USR-001'});
+  const CatatanKeuanganPage({super.key, required this.userId});
 
   @override
   State<CatatanKeuanganPage> createState() => _CatatanKeuanganPageState();
@@ -36,8 +36,6 @@ class _CatatanKeuanganPageState extends State<CatatanKeuanganPage> {
   final List _transactions = [];
 
   final List _presets = [];
-
-  @override
   bool _isLoading = true;
 
   @override
@@ -1058,6 +1056,14 @@ class _FormTambahTransaksiPageState extends State<FormTambahTransaksiPage> {
   }
 
   @override
+  void dispose() {
+    _namaController.dispose();
+    _nominalController.dispose();
+    _deskripsiController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isPengeluaran = _jenisTransaksi == 'Pengeluaran';
 
@@ -1382,6 +1388,14 @@ class _EditPresetPageState extends State<EditPresetPage> {
     _deskripsiController = TextEditingController(
       text: widget.preset['deskripsi'] ?? '',
     );
+  }
+
+  @override
+  void dispose() {
+    _namaController.dispose();
+    _nominalController.dispose();
+    _deskripsiController.dispose();
+    super.dispose();
   }
 
   Future<void> _simpanPerubahanPreset() async {
@@ -1733,7 +1747,6 @@ class _DetailTransaksiPageState extends State<DetailTransaksiPage> {
         jenis: widget.transaksi['jenis'],
         userId: widget.userId,
       );
-      print('Delete res: $res');
       setState(() => _isDeleting = false);
 
       if (res['success'] == true && mounted) {
@@ -2020,6 +2033,14 @@ class _EditTransaksiPageState extends State<EditTransaksiPage> {
       text: nominalAwal.toInt().toString(),
     );
     _deskripsiController = TextEditingController(text: widget.transaksi['deskripsi'] ?? '');
+  }
+
+  @override
+  void dispose() {
+    _namaController.dispose();
+    _nominalController.dispose();
+    _deskripsiController.dispose();
+    super.dispose();
   }
 
   Future<void> _pilihTanggal() async {

@@ -24,7 +24,7 @@ String formatRupiahTarget(double amount) {
 class TargetKeuanganPage extends StatefulWidget {
   final String userId;
 
-  const TargetKeuanganPage({super.key, this.userId = 'USR-001'});
+  const TargetKeuanganPage({super.key, required this.userId});
 
   @override
   State<TargetKeuanganPage> createState() => _TargetKeuanganPageState();
@@ -490,6 +490,15 @@ class _TambahTargetPageState extends State<TambahTargetPage> {
     _keteranganController = TextEditingController(text: t?.keterangan ?? '');
     _tenggat = t?.tenggat;
     _batasiHarian = t?.batasiHarian ?? false;
+  }
+
+  @override
+  void dispose() {
+    _namaController.dispose();
+    _nominalController.dispose();
+    _terkumpulController.dispose();
+    _keteranganController.dispose();
+    super.dispose();
   }
 
   Future<void> _pilihTenggat() async {
@@ -1455,6 +1464,12 @@ class _LimitPengeluaranHarianPageState extends State<LimitPengeluaranHarianPage>
     _limitController = TextEditingController(text: widget.initialLimit.toInt().toString());
     _ambangPersen = widget.initialAmbang;
     _notifPush = widget.initialNotifPush;
+  }
+
+  @override
+  void dispose() {
+    _limitController.dispose();
+    super.dispose();
   }
 
   double get _currentLimitVal =>

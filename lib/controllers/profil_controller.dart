@@ -29,7 +29,7 @@ class ProfilController {
     }
     final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
     if (!emailRegex.hasMatch(email.trim())) {
-      return 'Format email atau password tidak valid';
+      return 'Format email tidak valid';
     }
     if (noTelp.trim().isNotEmpty && !RegExp(r'^[0-9+\-\s]{6,20}$').hasMatch(noTelp.trim())) {
       return 'Format nomor telepon tidak valid';
@@ -72,7 +72,7 @@ class ProfilController {
       return 'Data password tidak boleh kosong';
     }
     if (passBaru != confirmPassBaru || passBaru.length < 4) {
-      return 'Format email atau password tidak valid';
+      return 'Password baru minimal 4 karakter dan harus sama dengan konfirmasi';
     }
     return null;
   }

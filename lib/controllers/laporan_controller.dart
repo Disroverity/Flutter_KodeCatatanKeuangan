@@ -261,7 +261,7 @@ class LaporanController {
           ),
           pw.SizedBox(height: 22),
           pw.Text(
-            'Timeline Audit Aktivitas & Perubahan Data (Anti-Manipulasi)',
+            'Riwayat Aktivitas & Perubahan Data',
             style: pw.TextStyle(
               fontSize: 13,
               fontWeight: pw.FontWeight.bold,

@@ -10,7 +10,7 @@ import '../controllers/profil_controller.dart';
 class InformasiKeuanganPage extends StatefulWidget {
   final String userId;
 
-  const InformasiKeuanganPage({super.key, this.userId = 'USR-001'});
+  const InformasiKeuanganPage({super.key, required this.userId});
 
   @override
   State<InformasiKeuanganPage> createState() => _InformasiKeuanganPageState();

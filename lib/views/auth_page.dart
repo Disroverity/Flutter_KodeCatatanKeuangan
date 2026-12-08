@@ -87,6 +87,17 @@ class _AuthPageState extends State<AuthPage> {
   }
 
   @override
+  void dispose() {
+    _loginUsernameController.dispose();
+    _loginPasswordController.dispose();
+    _regNamaController.dispose();
+    _regUsernameController.dispose();
+    _regPasswordController.dispose();
+    _regConfPasswordController.dispose();
+    super.dispose();
+}
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(

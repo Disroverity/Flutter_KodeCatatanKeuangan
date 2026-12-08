@@ -37,7 +37,7 @@ class ProfilPage extends StatefulWidget {
 
   const ProfilPage({
     super.key,
-    this.userId = 'USR-001',
+    required this.userId,
     this.username = 'User',
     this.onLogout,
     this.onNamaUpdated,
@@ -520,6 +520,14 @@ class _EditProfilPageState extends State<EditProfilPage> {
     _selectedAvatar = widget.initialFoto;
   }
 
+  @override
+  void dispose() {
+    _namaController.dispose();
+    _emailController.dispose();
+    _telpController.dispose();
+    super.dispose();
+  }
+
   // Ubah Foto (Memilih Avatar Profil)
   void _pilihAvatar() {
     showModalBottomSheet(
@@ -824,6 +832,14 @@ class _UbahPasswordPageState extends State<UbahPasswordPage> {
   }
 
   @override
+  void dispose() {
+    _lamaCtrl.dispose();
+    _baruCtrl.dispose();
+    _konfirmasiCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.creamBackground,
@@ -988,8 +1004,8 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
   void initState() {
     super.initState();
     _fetchLogs();
-    // Auto-sync tiap 2 detik agar log aktual secara sinkron
-    _syncTimer = Timer.periodic(const Duration(seconds: 2), (_) => _fetchLogs(silent: true));
+    // Auto-sync tiap 15 detik agar log aktual secara sinkron
+    _syncTimer = Timer.periodic(const Duration(seconds: 15), (_) => _fetchLogs(silent: true));
   }
 
   @override
