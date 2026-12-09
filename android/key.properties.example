@@ -1,0 +1,11 @@
+# Salin file ini menjadi android/key.properties lalu isi nilainya.
+# android/key.properties TIDAK boleh di-commit (sudah diabaikan oleh android/.gitignore).
+#
+# Aturan penting:
+#  - Path memakai garis miring (/), termasuk di Windows. Backslash (\) merusak path.
+#  - Tidak boleh ada spasi di akhir nilai.
+#  - Keystore PKCS12 (default keytool) hanya mendukung SATU password: storePassword = keyPassword.
+storePassword=ISI_PASSWORD_ANDA
+keyPassword=ISI_PASSWORD_ANDA
+keyAlias=finflow
+storeFile=C:/Users/NAMA_ANDA/finflow-keystore/finflow-release.jks

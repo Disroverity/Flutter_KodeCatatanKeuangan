@@ -1,4 +1,4 @@
-/// Format & parsing yang dipakai bersama oleh seluruh aplikasi.
+// Format & parsing yang dipakai bersama oleh seluruh aplikasi.
 
 /// Mengubah angka menjadi teks rupiah, mis. 1500000 -> "Rp 1.500.000", -2500 -> "-Rp 2.500".
 /// Pecahan dipotong (bukan dibulatkan), sama seperti perilaku sebelumnya.

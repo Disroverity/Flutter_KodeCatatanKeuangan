@@ -346,7 +346,6 @@ Future<void> _cekBadgeLimit({bool tampilkanJikaAda = false}) async {
   }
 
   Widget _buildPopulatedState() {
-    String userName = widget.user?.namaLengkap ?? 'User';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
