@@ -1,29 +1,24 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import '../config/api_config.dart';
 import '../models/user.dart';
+import '../utils/api_client.dart';
 
 class AuthController {
+  /// Login. Bila berhasil, hasil berisi 'user' (User) dan 'token' (JWT) untuk disimpan sebagai sesi.
   Future<Map<String, dynamic>> login(String username, String password) async {
-    try {
-      final response = await http.post(
-        Uri.parse(ApiConfig.loginUrl),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'username': username, 'password': password}),
-      );
-      final data = jsonDecode(response.body);
-      if (response.statusCode == 200 && data['success'] == true) {
-        return {
-          'success': true,
-          'message': data['message'],
-          'user': User.fromJson(data['user']),
-        };
-      } else {
-        return {'success': false, 'message': data['message'] ?? 'Login gagal'};
-      }
-    } catch (e) {
-      return {'success': false, 'message': 'Gagal terhubung ke server: $e'};
+    final data = await ApiClient.post(
+      '/login',
+      body: {'username': username, 'password': password},
+      auth: false,
+    );
+
+    if (data['success'] == true && data['user'] is Map && data['token'] is String) {
+      return {
+        'success': true,
+        'message': data['message'],
+        'user': User.fromJson(Map<String, dynamic>.from(data['user'] as Map)),
+        'token': data['token'],
+      };
     }
+    return {'success': false, 'message': data['message'] ?? 'Login gagal'};
   }
 
   Future<Map<String, dynamic>> register(
@@ -31,23 +26,14 @@ class AuthController {
     if (password != confirmPassword) {
       return {'success': false, 'message': 'Konfirmasi password tidak sesuai!'};
     }
-    try {
-      final response = await http.post(
-        Uri.parse(ApiConfig.registerUrl),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'nama_lengkap': nama,
-          'username': username,
-          'password': password,
-        }),
-      );
-      final data = jsonDecode(response.body);
-      return {
-        'success': data['success'] ?? false,
-        'message': data['message'] ?? 'Registrasi gagal',
-      };
-    } catch (e) {
-      return {'success': false, 'message': 'Gagal terhubung ke server: $e'};
-    }
+    final data = await ApiClient.post(
+      '/register',
+      body: {'nama_lengkap': nama, 'username': username, 'password': password},
+      auth: false,
+    );
+    return {
+      'success': data['success'] ?? false,
+      'message': data['message'] ?? 'Registrasi gagal',
+    };
   }
 }

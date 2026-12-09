@@ -1,36 +1,43 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import '../config/api_config.dart';
 import '../models/target_keuangan.dart';
+import '../utils/api_client.dart';
+import '../utils/formatters.dart';
 
 typedef ApiResult = Map<String, dynamic>;
 
+/// Catatan: identitas pengguna diambil server dari token login, jadi parameter [userId]
+/// di bawah ini tidak lagi dikirim ke server (dipertahankan agar pemanggil tidak berubah).
 class TargetController {
   // Ambil Daftar Target
   Future<ApiResult> ambilDaftarTarget(String userId) async {
-    try {
-      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/target/$userId'));
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        if (body['success'] == true) {
-          final List rawTargets = body['targets'] ?? [];
-          final targets = rawTargets.map((e) => TargetKeuangan.fromJson(e)).toList();
+    final body = await ApiClient.get('/target');
+    if (body['success'] != true) {
+      return {
+        'success': false,
+        'targets': <TargetKeuangan>[],
+        if (body['message'] != null) 'message': body['message'],
+      };
+    }
 
-          final limitRaw = body['limit_harian'] ?? {};
-          return {
-            'success': true,
-            'targets': targets,
-            'is_aktif': limitRaw['is_aktif'] == 1 || limitRaw['is_aktif'] == true,
-            'jumlah_limit': double.tryParse(limitRaw['jumlah_limit'].toString()) ?? 100000.0,
-            'ambang_persen': int.tryParse(limitRaw['ambang_persen'].toString()) ?? 80,
-            'notif_push': limitRaw['notif_push'] == 1 || limitRaw['notif_push'] == true,
-            'pengeluaran_hari_ini': double.tryParse(body['pengeluaran_hari_ini'].toString()) ?? 0.0,
-          };
-        }
-      }
-      return {'success': false, 'targets': <TargetKeuangan>[]};
-    } catch (e) {
-      return {'success': false, 'targets': <TargetKeuangan>[], 'message': e.toString()};
+    try {
+      final List rawTargets = body['targets'] ?? [];
+      final targets = rawTargets.map((e) => TargetKeuangan.fromJson(e)).toList();
+
+      final limitRaw = body['limit_harian'] ?? {};
+      return {
+        'success': true,
+        'targets': targets,
+        'is_aktif': limitRaw['is_aktif'] == 1 || limitRaw['is_aktif'] == true,
+        'jumlah_limit': double.tryParse(limitRaw['jumlah_limit'].toString()) ?? 100000.0,
+        'ambang_persen': int.tryParse(limitRaw['ambang_persen'].toString()) ?? 80,
+        'notif_push': limitRaw['notif_push'] == 1 || limitRaw['notif_push'] == true,
+        'pengeluaran_hari_ini': double.tryParse(body['pengeluaran_hari_ini'].toString()) ?? 0.0,
+      };
+    } catch (_) {
+      return {
+        'success': false,
+        'targets': <TargetKeuangan>[],
+        'message': 'Data target dari server tidak dapat dibaca.',
+      };
     }
   }
 
@@ -44,8 +51,7 @@ class TargetController {
     if (namaTarget.trim().isEmpty) {
       return 'Data belum lengkap, mohon isi nama target';
     }
-    final cleanNom = nominalText.replaceAll('.', '').replaceAll(',', '').trim();
-    final nominal = double.tryParse(cleanNom);
+    final nominal = parseNominal(nominalText);
     if (nominal == null || nominal <= 0) {
       return 'Data belum lengkap, mohon isi jumlah target dengan valid';
     }
@@ -53,8 +59,7 @@ class TargetController {
       return 'Data belum lengkap, mohon isi tenggat';
     }
     if (terkumpulText != null && terkumpulText.trim().isNotEmpty) {
-      final cleanTerkumpul = terkumpulText.replaceAll('.', '').replaceAll(',', '').trim();
-      final terkumpul = double.tryParse(cleanTerkumpul);
+      final terkumpul = parseNominal(terkumpulText);
       if (terkumpul == null || terkumpul < 0) {
         return 'Nominal terkumpul tidak boleh bernilai negatif';
       }
@@ -72,29 +77,16 @@ class TargetController {
     required DateTime tenggat,
     String keterangan = '',
     bool batasiHarian = false,
-  }) async {
-    final tenggatStr =
-        '${tenggat.year}-${tenggat.month.toString().padLeft(2, '0')}-${tenggat.day.toString().padLeft(2, '0')}';
-
-    try {
-      final response = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/target'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'user_id': userId,
-          'jenis': jenis,
-          'nama_target': namaTarget,
-          'nominal_target': nominalTarget,
-          'nominal_terkumpul': nominalTerkumpul,
-          'tenggat': tenggatStr,
-          'keterangan': keterangan,
-          'batasi_harian': batasiHarian,
-        }),
-      );
-      return jsonDecode(response.body);
-    } catch (e) {
-      return {'success': false, 'message': 'Gagal terhubung ke server: $e'};
-    }
+  }) {
+    return ApiClient.post('/target', body: {
+      'jenis': jenis,
+      'nama_target': namaTarget,
+      'nominal_target': nominalTarget,
+      'nominal_terkumpul': nominalTerkumpul,
+      'tenggat': formatTanggalApi(tenggat),
+      'keterangan': keterangan,
+      'batasi_harian': batasiHarian,
+    });
   }
 
   // Edit Target
@@ -106,38 +98,19 @@ class TargetController {
     required double nominalTerkumpul,
     required DateTime tenggat,
     String keterangan = '',
-  }) async {
-    final tenggatStr =
-        '${tenggat.year}-${tenggat.month.toString().padLeft(2, '0')}-${tenggat.day.toString().padLeft(2, '0')}';
-
-    try {
-      final response = await http.put(
-        Uri.parse('${ApiConfig.baseUrl}/target/$targetId'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'jenis': jenis,
-          'nama_target': namaTarget,
-          'nominal_target': nominalTarget,
-          'nominal_terkumpul': nominalTerkumpul,
-          'tenggat': tenggatStr,
-          'keterangan': keterangan,
-        }),
-      );
-      return jsonDecode(response.body);
-    } catch (e) {
-      return {'success': false, 'message': 'Gagal memperbarui target: $e'};
-    }
+  }) {
+    return ApiClient.put('/target/$targetId', body: {
+      'jenis': jenis,
+      'nama_target': namaTarget,
+      'nominal_target': nominalTarget,
+      'nominal_terkumpul': nominalTerkumpul,
+      'tenggat': formatTanggalApi(tenggat),
+      'keterangan': keterangan,
+    });
   }
 
   // Hapus Target
-  Future<ApiResult> deleteTarget(int targetId) async {
-    try {
-      final response = await http.delete(Uri.parse('${ApiConfig.baseUrl}/target/$targetId'));
-      return jsonDecode(response.body);
-    } catch (e) {
-      return {'success': false, 'message': 'Gagal menghapus target: $e'};
-    }
-  }
+  Future<ApiResult> deleteTarget(int targetId) => ApiClient.delete('/target/$targetId');
 
   // Simpan Pengaturan Limit Harian
   Future<ApiResult> saveLimitHarian({
@@ -146,23 +119,13 @@ class TargetController {
     required double jumlahLimit,
     required int ambangPersen,
     required bool notifPush,
-  }) async {
-    try {
-      final response = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/limit-harian'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'user_id': userId,
-          'is_aktif': isAktif,
-          'jumlah_limit': jumlahLimit,
-          'ambang_persen': ambangPersen,
-          'notif_push': notifPush,
-        }),
-      );
-      return jsonDecode(response.body);
-    } catch (e) {
-      return {'success': false, 'message': 'Gagal menyimpan limit harian: $e'};
-    }
+  }) {
+    return ApiClient.post('/limit-harian', body: {
+      'is_aktif': isAktif,
+      'jumlah_limit': jumlahLimit,
+      'ambang_persen': ambangPersen,
+      'notif_push': notifPush,
+    });
   }
 
   // Cek apakah pengeluaran hari ini >= ambang limit
@@ -193,20 +156,12 @@ class TargetController {
     }
     return {'mendekatiLimit': false};
   }
-// Tambah Progres Nominal Terkumpul dari Detail Target
+
+  // Tambah Progres Nominal Terkumpul dari Detail Target
   Future<ApiResult> tambahProgresTarget({
     required int targetId,
     required double tambahanNominal,
-  }) async {
-    try {
-      final response = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/target/$targetId/progres'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'tambahan_nominal': tambahanNominal}),
-      );
-      return jsonDecode(response.body);
-    } catch (e) {
-      return {'success': false, 'message': 'Gagal menambahkan progres: $e'};
-    }
+  }) {
+    return ApiClient.post('/target/$targetId/progres', body: {'tambahan_nominal': tambahanNominal});
   }
 }

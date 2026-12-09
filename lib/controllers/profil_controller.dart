@@ -1,22 +1,12 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import '../config/api_config.dart';
+import '../utils/api_client.dart';
 
 typedef ProfilResult = Map<String, dynamic>;
 
+/// Catatan: identitas pengguna diambil server dari token login, jadi parameter [userId]
+/// di bawah ini tidak lagi dikirim ke server (dipertahankan agar pemanggil tidak berubah).
 class ProfilController {
   // Ambil profil user + generate default email username@mail.com
-  Future<ProfilResult> getProfil(String userId) async {
-    try {
-      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/profil/$userId'));
-      if (response.statusCode == 200) {
-        return jsonDecode(response.body);
-      }
-      return {'success': false, 'message': 'Gagal memuat profil'};
-    } catch (e) {
-      return {'success': false, 'message': 'Kesalahan koneksi: $e'};
-    }
-  }
+  Future<ProfilResult> getProfil(String userId) => ApiClient.get('/profil');
 
   // Validasi Edit Profil
   String? validateProfileData({
@@ -44,22 +34,13 @@ class ProfilController {
     required String email,
     required String noTelp,
     required String fotoProfil,
-  }) async {
-    try {
-      final response = await http.put(
-        Uri.parse('${ApiConfig.baseUrl}/profil/$userId'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'nama_lengkap': namaLengkap.trim(),
-          'email': email.trim(),
-          'no_telp': noTelp.trim(),
-          'foto_profil': fotoProfil,
-        }),
-      );
-      return jsonDecode(response.body);
-    } catch (e) {
-      return {'success': false, 'message': 'Gagal terhubung ke server: $e'};
-    }
+  }) {
+    return ApiClient.put('/profil', body: {
+      'nama_lengkap': namaLengkap.trim(),
+      'email': email.trim(),
+      'no_telp': noTelp.trim(),
+      'foto_profil': fotoProfil,
+    });
   }
 
   // Validasi Ubah Password
@@ -83,71 +64,35 @@ class ProfilController {
     required String passLama,
     required String passBaru,
     required String confirmPassBaru,
-  }) async {
-    try {
-      final response = await http.put(
-        Uri.parse('${ApiConfig.baseUrl}/profil/$userId/password'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'password_lama': passLama,
-          'password_baru': passBaru,
-          'konfirmasi_password': confirmPassBaru,
-        }),
-      );
-      return jsonDecode(response.body);
-    } catch (e) {
-      return {'success': false, 'message': 'Gagal terhubung ke server: $e'};
-    }
+  }) {
+    return ApiClient.put('/profil/password', body: {
+      'password_lama': passLama,
+      'password_baru': passBaru,
+      'konfirmasi_password': confirmPassBaru,
+    });
   }
 
   // Simpan Toggle Notifikasi
-  Future<ProfilResult> updateNotifikasi(String userId, bool aktif) async {
-    try {
-      final response = await http.put(
-        Uri.parse('${ApiConfig.baseUrl}/profil/$userId/notifikasi'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'notif_aktif': aktif}),
-      );
-      return jsonDecode(response.body);
-    } catch (e) {
-      return {'success': false};
-    }
+  Future<ProfilResult> updateNotifikasi(String userId, bool aktif) {
+    return ApiClient.put('/profil/notifikasi', body: {'notif_aktif': aktif});
   }
 
-  // Helper statis untuk mencatat log kejadian sinkron dari halaman manapun
+  // Helper statis untuk mencatat log kejadian dari halaman manapun (gagal mencatat diabaikan).
   static Future<void> catatAktivitas({
     required String userId,
     required String modul,
     required String aksi,
     String detail = '',
   }) async {
-    try {
-      await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/logs'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'user_id': userId,
-          'modul': modul,
-          'aksi': aksi,
-          'detail': detail,
-        }),
-      );
-    } catch (_) {}
+    await ApiClient.post('/logs', body: {'modul': modul, 'aksi': aksi, 'detail': detail});
   }
 
-  // Ambil daftar log aktivitas real-time
+  // Ambil daftar log aktivitas milik user yang login
   Future<List<Map<String, dynamic>>> getActivityLogs(String userId) async {
-    try {
-      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/logs/$userId'));
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        if (body['success'] == true) {
-          return List<Map<String, dynamic>>.from(body['logs'] ?? []);
-        }
-      }
-      return [];
-    } catch (_) {
-      return [];
+    final body = await ApiClient.get('/logs');
+    if (body['success'] == true) {
+      return List<Map<String, dynamic>>.from(body['logs'] ?? []);
     }
+    return [];
   }
 }

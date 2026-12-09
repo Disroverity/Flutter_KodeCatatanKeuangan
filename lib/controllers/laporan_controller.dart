@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'dart:typed_data';
-import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import '../config/api_config.dart';
+import '../utils/api_client.dart';
+import '../utils/formatters.dart';
 
 class LaporanController {
   // Hitung rentang tanggal dari pilihan periode ('Hari ini' / 'Minggu ini' / 'Bulan ini')
@@ -55,58 +56,43 @@ class LaporanController {
   // filterByCustomDateRange(startDate, endDate)
   Future<Map<String, dynamic>> filterByCustomDateRange(
       String userId, DateTime startDate, DateTime endDate) async {
-    String fmt(DateTime d) =>
-        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    Map<String, dynamic> hasilKosong() => {
+          'success': false,
+          'total_pemasukan': 0.0,
+          'total_pengeluaran': 0.0,
+          'saldo': 0.0,
+          'kategori_pengeluaran': <String, double>{},
+          'transaksi': [],
+        };
 
-    final startStr = fmt(startDate);
-    final endStr = fmt(endDate);
+    // Identitas user diambil server dari token login (bukan dari URL).
+    final body = await ApiClient.get('/laporan', query: {
+      'startDate': formatTanggalApi(startDate),
+      'endDate': formatTanggalApi(endDate),
+    });
+    if (body['success'] != true) return hasilKosong();
 
     try {
-      final uri = Uri.parse(
-          '${ApiConfig.baseUrl}/laporan/$userId?startDate=$startStr&endDate=$endStr');
-      final response = await http.get(uri);
+      final ringkasan = body['ringkasan'];
+      final Map<String, dynamic> rawKat =
+          Map<String, dynamic>.from(body['kategori_pengeluaran'] ?? {});
+      final Map<String, double> kategoriMap = {};
+      rawKat.forEach((key, val) {
+        kategoriMap[key] = double.tryParse(val.toString()) ?? 0.0;
+      });
 
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        if (body['success'] == true) {
-          final ringkasan = body['ringkasan'];
-          final Map<String, dynamic> rawKat =
-              Map<String, dynamic>.from(body['kategori_pengeluaran'] ?? {});
-          final Map<String, double> kategoriMap = {};
-          rawKat.forEach((key, val) {
-            kategoriMap[key] = double.tryParse(val.toString()) ?? 0.0;
-          });
-
-          return {
-            'success': true,
-            'total_pemasukan':
-                double.tryParse(ringkasan['total_pemasukan'].toString()) ?? 0.0,
-            'total_pengeluaran':
-                double.tryParse(ringkasan['total_pengeluaran'].toString()) ??
-                    0.0,
-            'saldo': double.tryParse(ringkasan['saldo'].toString()) ?? 0.0,
-            'kategori_pengeluaran': kategoriMap,
-            'transaksi': body['transaksi'] ?? [],
-          };
-        }
-      }
       return {
-        'success': false,
-        'total_pemasukan': 0.0,
-        'total_pengeluaran': 0.0,
-        'saldo': 0.0,
-        'kategori_pengeluaran': <String, double>{},
-        'transaksi': [],
+        'success': true,
+        'total_pemasukan':
+            double.tryParse(ringkasan['total_pemasukan'].toString()) ?? 0.0,
+        'total_pengeluaran':
+            double.tryParse(ringkasan['total_pengeluaran'].toString()) ?? 0.0,
+        'saldo': double.tryParse(ringkasan['saldo'].toString()) ?? 0.0,
+        'kategori_pengeluaran': kategoriMap,
+        'transaksi': body['transaksi'] ?? [],
       };
-    } catch (e) {
-      return {
-        'success': false,
-        'total_pemasukan': 0.0,
-        'total_pengeluaran': 0.0,
-        'saldo': 0.0,
-        'kategori_pengeluaran': <String, double>{},
-        'transaksi': [],
-      };
+    } catch (_) {
+      return hasilKosong();
     }
   }
 

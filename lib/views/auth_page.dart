@@ -42,7 +42,7 @@ class _AuthPageState extends State<AuthPage> {
     if (res['success']) {
       final User loggedInUser = res['user'];
       try {
-        await SessionManager.saveLoginSession(loggedInUser);
+        await SessionManager.saveLoginSession(loggedInUser, res['token'] as String);
       } catch (e) {
         debugPrint('Session error: $e');
       }

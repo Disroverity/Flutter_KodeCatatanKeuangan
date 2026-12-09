@@ -1,8 +1,9 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import '../config/api_config.dart';
 import '../models/catatan_keuangan.dart';
+import '../utils/api_client.dart';
+import '../utils/formatters.dart';
 
+/// Catatan: identitas pengguna diambil server dari token login, jadi parameter `userId`
+/// pada method di bawah tidak lagi dikirim ke server (dipertahankan agar pemanggil tidak berubah).
 class CatatanController {
   final List<String> kategoriPengeluaran = [
     'Makanan & Minuman',
@@ -17,32 +18,20 @@ class CatatanController {
 
   // 1. Ambil daftar transaksi user dari MySQL
   Future<List> fetchTransactions(String userId) async {
-    try {
-      final response = await http.get(
-        Uri.parse('${ApiConfig.baseUrl}/transaksi/$userId'),
-      );
-
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        if (body['success'] == true) {
-          final List rawData = body['data'];
-          return rawData.map((item) {
-            return {
-              'id': item['id'],
-              'nama_catatan': item['nama_catatan'] ?? '',
-              'jenis': item['jenis'] ?? 'Pengeluaran',
-              'kategori': item['kategori'] ?? 'Lainnya',
-              'jumlah': double.tryParse(item['jumlah'].toString()) ?? 0.0,
-              'tanggal': DateTime.tryParse(item['tanggal'].toString()) ?? DateTime.now(),
-              'deskripsi': item['deskripsi'] ?? '',
-            };
-          }).toList();
-        }
-      }
-      return [];
-    } catch (e) {
-      return [];
-    }
+    final body = await ApiClient.get('/transaksi');
+    if (body['success'] != true) return [];
+    final List rawData = body['data'] is List ? body['data'] as List : [];
+    return rawData.map((item) {
+      return {
+        'id': item['id'],
+        'nama_catatan': item['nama_catatan'] ?? '',
+        'jenis': item['jenis'] ?? 'Pengeluaran',
+        'kategori': item['kategori'] ?? 'Lainnya',
+        'jumlah': double.tryParse(item['jumlah'].toString()) ?? 0.0,
+        'tanggal': DateTime.tryParse(item['tanggal'].toString()) ?? DateTime.now(),
+        'deskripsi': item['deskripsi'] ?? '',
+      };
+    }).toList();
   }
 
   // 2. Validasi form input
@@ -56,9 +45,7 @@ class CatatanController {
     if (namaCatatan.trim().isEmpty) {
       return 'Nama catatan wajib diisi!';
     }
-    final double? jumlah = double.tryParse(
-      nominalText.replaceAll('.', '').replaceAll(',', ''),
-    );
+    final double? jumlah = parseNominal(nominalText);
     if (jumlah == null || jumlah <= 0) {
       return 'Masukkan jumlah yang valid!';
     }
@@ -83,77 +70,59 @@ class CatatanController {
     required bool isPreset,
     required int currentPresetCount,
   }) async {
-    try {
-      final String formattedDate =
-          '${tanggal.year}-${tanggal.month.toString().padLeft(2, '0')}-${tanggal.day.toString().padLeft(2, '0')}';
+    final body = await ApiClient.post('/transaksi', body: {
+      'jenis': jenis,
+      'nama_catatan': namaCatatan,
+      'jumlah': jumlah,
+      'kategori': jenis == 'Pemasukan' ? 'Pemasukan' : kategori,
+      'tanggal': formatTanggalApi(tanggal),
+      'deskripsi': deskripsi ?? '',
+    });
 
-      final response = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/transaksi'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'user_id': catatanKeuangan.userId,
-          'jenis': jenis,
-          'nama_catatan': namaCatatan,
-          'jumlah': jumlah,
-          'kategori': jenis == 'Pemasukan' ? 'Pemasukan' : kategori,
-          'tanggal': formattedDate,
-          'deskripsi': deskripsi ?? '',
-        }),
-      );
-
-      final body = jsonDecode(response.body);
-
-      if (response.statusCode == 200 && body['success'] == true) {
-        catatanKeuangan.updateSaldoSetelahTransaksi(jenis, jumlah);
-        
-        bool presetDisimpan = false;
-        if (isPreset && canAddPreset(currentPresetCount)) {
-          await saveNewPreset(
-            userId: catatanKeuangan.userId,
-            namaCatatan: namaCatatan,
-            jenis: jenis,
-            jumlah: jumlah,
-            kategori: kategori,
-            deskripsi: deskripsi,
-          );
-          presetDisimpan = true;
-        }
-
-        final Map transaksiBaru = {
-          'id': body['id'] ?? DateTime.now().millisecondsSinceEpoch,
-          'nama_catatan': namaCatatan,
-          'jenis': jenis,
-          'jumlah': jumlah,
-          'kategori': jenis == 'Pemasukan' ? 'Pemasukan' : kategori,
-          'tanggal': tanggal,
-          'deskripsi': deskripsi ?? '',
-        };
-
-        return {
-          'success': true,
-          'message': presetDisimpan
-              ? 'Transaksi "$namaCatatan" disimpan & ditambahkan ke Preset!'
-              : 'Transaksi "$namaCatatan" berhasil disimpan!',
-          'data': transaksiBaru,
-          'presetAdded': presetDisimpan,
-        };
-      } else {
-        return {
-          'success': false,
-          'message': body['message'] ?? 'Gagal menyimpan ke database.',
-        };
-      }
-    } catch (e) {
+    if (body['success'] != true) {
       return {
         'success': false,
-        'message': 'Gagal terhubung ke server: $e',
+        'message': body['message'] ?? 'Gagal menyimpan ke database.',
       };
     }
-  } 
 
-//=========================================================================
-// Edit & Delete Transaksi
-//=========================================================================
+    catatanKeuangan.updateSaldoSetelahTransaksi(jenis, jumlah);
+
+    bool presetDisimpan = false;
+    if (isPreset && canAddPreset(currentPresetCount)) {
+      presetDisimpan = await saveNewPreset(
+        userId: catatanKeuangan.userId,
+        namaCatatan: namaCatatan,
+        jenis: jenis,
+        jumlah: jumlah,
+        kategori: kategori,
+        deskripsi: deskripsi,
+      );
+    }
+
+    final Map transaksiBaru = {
+      'id': body['id'] ?? DateTime.now().millisecondsSinceEpoch,
+      'nama_catatan': namaCatatan,
+      'jenis': jenis,
+      'jumlah': jumlah,
+      'kategori': jenis == 'Pemasukan' ? 'Pemasukan' : kategori,
+      'tanggal': tanggal,
+      'deskripsi': deskripsi ?? '',
+    };
+
+    return {
+      'success': true,
+      'message': presetDisimpan
+          ? 'Transaksi "$namaCatatan" disimpan & ditambahkan ke Preset!'
+          : 'Transaksi "$namaCatatan" berhasil disimpan!',
+      'data': transaksiBaru,
+      'presetAdded': presetDisimpan,
+    };
+  }
+
+  //=========================================================================
+  // Edit & Delete Transaksi
+  //=========================================================================
 
   Future<Map<String, dynamic>> simpanEdit({
     required int transaksiId,
@@ -166,34 +135,21 @@ class CatatanController {
     required DateTime tanggal,
     String? deskripsi,
   }) async {
-    try {
-      final tanggalStr =
-          '${tanggal.year}-${tanggal.month.toString().padLeft(2, '0')}-${tanggal.day.toString().padLeft(2, '0')}';
-
-      final response = await http.put(
-        Uri.parse('${ApiConfig.baseUrl}/transaksi/$transaksiId'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'user_id': userId,
-          'jenis_lama': jenisLama,
-          'jenis_baru': jenisBaru,
-          'nama_catatan': namaCatatan,
-          'jumlah': jumlah,
-          'kategori': jenisBaru == 'Pemasukan' ? 'Pemasukan' : kategori,
-          'tanggal': tanggalStr,
-          'date': tanggalStr,
-          'deskripsi': deskripsi ?? '',
-        }),
-      );
-
-      final body = jsonDecode(response.body);
-      if (response.statusCode == 200 && body['success'] == true) {
-        return {'success': true, 'message': body['message']};
-      }
-      return {'success': false, 'message': body['message'] ?? 'Gagal memperbarui transaksi'};
-    } catch (e) {
-      return {'success': false, 'message': 'Error koneksi: $e'};
+    final tanggalStr = formatTanggalApi(tanggal);
+    final body = await ApiClient.put('/transaksi/$transaksiId', body: {
+      'jenis_lama': jenisLama,
+      'jenis_baru': jenisBaru,
+      'nama_catatan': namaCatatan,
+      'jumlah': jumlah,
+      'kategori': jenisBaru == 'Pemasukan' ? 'Pemasukan' : kategori,
+      'tanggal': tanggalStr,
+      'date': tanggalStr,
+      'deskripsi': deskripsi ?? '',
+    });
+    if (body['success'] == true) {
+      return {'success': true, 'message': body['message']};
     }
+    return {'success': false, 'message': body['message'] ?? 'Gagal memperbarui transaksi'};
   }
 
   Future<Map<String, dynamic>> deleteTransaksi({
@@ -201,24 +157,11 @@ class CatatanController {
     required String jenis,
     required String userId,
   }) async {
-    try {
-      final uri = Uri.parse('${ApiConfig.baseUrl}/transaksi/$transaksiId').replace(
-        queryParameters: {
-          'jenis': jenis,
-          'userId': userId,
-        },
-      );
-
-      final response = await http.delete(uri);
-
-      final body = jsonDecode(response.body);
-      if (response.statusCode == 200 && body['success'] == true) {
-        return {'success': true, 'message': body['message']};
-      }
-      return {'success': false, 'message': body['message'] ?? 'Gagal menghapus transaksi'};
-    } catch (e) {
-      return {'success': false, 'message': 'Error koneksi: $e'};
+    final body = await ApiClient.delete('/transaksi/$transaksiId', query: {'jenis': jenis});
+    if (body['success'] == true) {
+      return {'success': true, 'message': body['message']};
     }
+    return {'success': false, 'message': body['message'] ?? 'Gagal menghapus transaksi'};
   }
 
   // ==============================================================
@@ -230,35 +173,24 @@ class CatatanController {
 
   // 4. Ambil semua preset milik user dari MySQL
   Future<List> fetchPresets(String userId) async {
-    try {
-      final response = await http.get(
-        Uri.parse('${ApiConfig.baseUrl}/preset/$userId'),
-      );
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-        if (body['success'] == true) {
-          final List rawData = body['data'];
-          return rawData.map((item) {
-            return {
-              'preset_id': item['preset_id'],
-              'user_id': item['user_id'],
-              'jenis': item['jenis'] ?? 'Pengeluaran',
-              'nama_catatan': item['nama_catatan'] ?? '',
-              'jumlah': double.tryParse(item['jumlah'].toString()) ?? 0.0,
-              'kategori': item['kategori'] ?? 'Lainnya',
-              'deskripsi': item['deskripsi'] ?? '',
-            };
-          }).toList();
-        }
-      }
-      return [];
-    } catch (e) {
-      return [];
-    }
+    final body = await ApiClient.get('/preset');
+    if (body['success'] != true) return [];
+    final List rawData = body['data'] is List ? body['data'] as List : [];
+    return rawData.map((item) {
+      return {
+        'preset_id': item['preset_id'],
+        'user_id': item['user_id'],
+        'jenis': item['jenis'] ?? 'Pengeluaran',
+        'nama_catatan': item['nama_catatan'] ?? '',
+        'jumlah': double.tryParse(item['jumlah'].toString()) ?? 0.0,
+        'kategori': item['kategori'] ?? 'Lainnya',
+        'deskripsi': item['deskripsi'] ?? '',
+      };
+    }).toList();
   }
 
-  // 5. Simpan preset baru ke MySQL
-  Future<void> saveNewPreset({
+  // 5. Simpan preset baru ke MySQL. Mengembalikan true bila berhasil disimpan.
+  Future<bool> saveNewPreset({
     required String userId,
     required String namaCatatan,
     required String jenis,
@@ -266,51 +198,36 @@ class CatatanController {
     String? kategori,
     String? deskripsi,
   }) async {
-    try {
-      await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/preset'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'user_id': userId,
-          'jenis': jenis,
-          'nama_catatan': namaCatatan,
-          'jumlah': jumlah,
-          'kategori': jenis == 'Pemasukan' ? 'Pemasukan' : (kategori ?? 'Lainnya'),
-          'deskripsi': deskripsi ?? '',
-        }),
-      );
-    } catch (_) {}
+    final body = await ApiClient.post('/preset', body: {
+      'jenis': jenis,
+      'nama_catatan': namaCatatan,
+      'jumlah': jumlah,
+      'kategori': jenis == 'Pemasukan' ? 'Pemasukan' : (kategori ?? 'Lainnya'),
+      'deskripsi': deskripsi ?? '',
+    });
+    return body['success'] == true;
   }
 
   // 6. Eksekusi Input Cepat dari Preset
   Future executeQuickInput(int presetId) async {
-    try {
-      final response = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/preset/quick-input'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'preset_id': presetId}),
-      );
-      final body = jsonDecode(response.body);
-      if (response.statusCode == 200 && body['success'] == true) {
-        final item = body['data'];
-        return {
-          'success': true,
-          'message': body['message'],
-          'data': {
-            'id': item['id'],
-            'nama_catatan': item['nama_catatan'] ?? '',
-            'jenis': item['jenis'],
-            'kategori': item['kategori'],
-            'jumlah': double.tryParse(item['jumlah'].toString()) ?? 0.0,
-            'tanggal': DateTime.tryParse(item['tanggal'].toString()) ?? DateTime.now(),
-            'deskripsi': item['deskripsi'] ?? '',
-          },
-        };
-      }
-      return {'success': false, 'message': body['message'] ?? 'Gagal input cepat'};
-    } catch (e) {
-      return {'success': false, 'message': 'Error koneksi: $e'};
+    final body = await ApiClient.post('/preset/quick-input', body: {'preset_id': presetId});
+    if (body['success'] == true && body['data'] is Map) {
+      final item = body['data'];
+      return {
+        'success': true,
+        'message': body['message'],
+        'data': {
+          'id': item['id'],
+          'nama_catatan': item['nama_catatan'] ?? '',
+          'jenis': item['jenis'],
+          'kategori': item['kategori'],
+          'jumlah': double.tryParse(item['jumlah'].toString()) ?? 0.0,
+          'tanggal': DateTime.tryParse(item['tanggal'].toString()) ?? DateTime.now(),
+          'deskripsi': item['deskripsi'] ?? '',
+        },
+      };
     }
+    return {'success': false, 'message': body['message'] ?? 'Gagal input cepat'};
   }
 
   // 7. Edit Preset
@@ -321,35 +238,18 @@ class CatatanController {
     required double jumlah,
     String? deskripsi,
   }) async {
-    try {
-      final response = await http.put(
-        Uri.parse('${ApiConfig.baseUrl}/preset/$presetId'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'jenis': jenis,
-          'nama_catatan': namaCatatan,
-          'jumlah': jumlah,
-          'deskripsi': deskripsi ?? '',
-        }),
-      );
-      final body = jsonDecode(response.body);
-      return response.statusCode == 200 && body['success'] == true;
-    } catch (_) {
-      return false;
-    }
+    final body = await ApiClient.put('/preset/$presetId', body: {
+      'jenis': jenis,
+      'nama_catatan': namaCatatan,
+      'jumlah': jumlah,
+      'deskripsi': deskripsi ?? '',
+    });
+    return body['success'] == true;
   }
 
   // 8. Delete Preset
   Future<bool> deletePreset(int presetId) async {
-    try {
-      final response = await http.delete(
-        Uri.parse('${ApiConfig.baseUrl}/preset/$presetId'),
-      );
-      final body = jsonDecode(response.body);
-      return response.statusCode == 200 && body['success'] == true;
-    } catch (_) {
-      return false;
-    }
+    final body = await ApiClient.delete('/preset/$presetId');
+    return body['success'] == true;
   }
-  
 }

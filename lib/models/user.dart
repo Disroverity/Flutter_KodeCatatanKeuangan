@@ -8,13 +8,18 @@ class User {
 
   // Constructor
   User({
-    this._userId,
-    required this._namaLengkap,
-    required this._username,
-    required this._email,
-    this._nomorTelepon,
-    this._fotoProfil,
-  });
+    String? userId,
+    required String namaLengkap,
+    required String username,
+    required String email,
+    String? nomorTelepon,
+    String? fotoProfil,
+  })  : _userId = userId,
+        _namaLengkap = namaLengkap,
+        _username = username,
+        _email = email,
+        _nomorTelepon = nomorTelepon,
+        _fotoProfil = fotoProfil;
 
   // Public Getters (+)
   String? get userId => _userId;
@@ -47,11 +52,11 @@ class User {
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       userId: (json['user_id'] ?? json['id'] ?? json['userId'])?.toString(),
-      namaLengkap: json['nama_lengkap'] ?? '',
-      username: json['username'] ?? '',
-      email: json['email'] ?? '',
-      nomorTelepon: json['nomor_telepon'],
-      fotoProfil: json['foto_profil'],
+      namaLengkap: (json['nama_lengkap'] ?? '').toString(),
+      username: (json['username'] ?? '').toString(),
+      email: (json['email'] ?? '').toString(),
+      nomorTelepon: (json['no_telp'] ?? json['nomor_telepon'])?.toString(),
+      fotoProfil: json['foto_profil']?.toString(),
     );
   }
 
