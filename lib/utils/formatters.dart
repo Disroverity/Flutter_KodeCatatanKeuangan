@@ -24,3 +24,15 @@ double? parseNominal(String? teks) {
   if (teks == null) return null;
   return double.tryParse(teks.replaceAll('.', '').replaceAll(',', '').trim());
 }
+
+/// Membuat satu sel CSV yang aman: dikutip bila mengandung koma/kutip/baris baru, dan diawali
+/// tanda petik tunggal bila berawalan = + - @ (mencegah "formula injection" saat dibuka di Excel).
+/// Pakai untuk kolom TEKS saja (nama, kategori, deskripsi), bukan kolom angka.
+String escapeCsv(Object? nilai) {
+  var teks = (nilai ?? '').toString();
+  if (teks.isNotEmpty && '=+-@\t\r'.contains(teks[0])) teks = "'$teks";
+  if (teks.contains(RegExp(r'[",\n\r]'))) {
+    teks = '"${teks.replaceAll('"', '""')}"';
+  }
+  return teks;
+}

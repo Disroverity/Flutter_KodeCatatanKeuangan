@@ -1,22 +1,8 @@
 import 'package:flutter/material.dart';
 import '../controllers/target_controller.dart';
 import '../models/target_keuangan.dart';
+import '../utils/formatters.dart';
 import 'catatan_page.dart'; // Menggunakan AppColors
-
-String formatRupiahTarget(double amount) {
-  final str = amount.abs().toInt().toString();
-  String result = '';
-  int count = 0;
-  for (int i = str.length - 1; i >= 0; i--) {
-    result = str[i] + result;
-    count++;
-    if (count == 3 && i > 0) {
-      result = '.$result';
-      count = 0;
-    }
-  }
-  return 'Rp $result';
-}
 
 // =========================================================================
 // HALAMAN DAFTAR TARGET KEUANGAN
@@ -189,7 +175,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
-                        formatRupiahTarget(_pengeluaranHariIni),
+                        formatRupiah(_pengeluaranHariIni),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 26,
@@ -197,7 +183,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
                         ),
                       ),
                       Text(
-                        ' / ${formatRupiahTarget(_jumlahLimit)}',
+                        ' / ${formatRupiah(_jumlahLimit)}',
                         style: const TextStyle(color: Colors.white70, fontSize: 14),
                       ),
                     ],
@@ -417,7 +403,7 @@ class _TargetKeuanganPageState extends State<TargetKeuanganPage> {
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
-                                              '${formatRupiahTarget(item.nominalTerkumpul)} dari ${formatRupiahTarget(item.nominalTarget)}',
+                                              '${formatRupiah(item.nominalTerkumpul)} dari ${formatRupiah(item.nominalTarget)}',
                                               style: const TextStyle(
                                                   fontSize: 12, color: AppColors.textMuted),
                                             ),
@@ -549,10 +535,8 @@ class _TambahTargetPageState extends State<TambahTargetPage> {
       _isSaving = true;
     });
 
-    final nominal = double.parse(
-        _nominalController.text.replaceAll('.', '').replaceAll(',', '').trim());
-    final terkumpul = double.tryParse(
-            _terkumpulController.text.replaceAll('.', '').replaceAll(',', '').trim()) ??
+    final nominal = parseNominal(_nominalController.text)!;
+    final terkumpul = parseNominal(_terkumpulController.text) ??
         0.0;
 
     final Map<String, dynamic> res;
@@ -1003,7 +987,7 @@ class _DetailTargetPageState extends State<DetailTargetPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Target: ${_target.namaTarget}\nSisa target: ${formatRupiahTarget(_target.sisaNominal)}',
+                    'Target: ${_target.namaTarget}\nSisa target: ${formatRupiah(_target.sisaNominal)}',
                     style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                   const SizedBox(height: 14),
@@ -1042,8 +1026,7 @@ class _DetailTargetPageState extends State<DetailTargetPage> {
                           side: const BorderSide(color: AppColors.babyBlueSoft),
                         ),
                         onPressed: () {
-                          final current = double.tryParse(
-                                  nominalInputCtrl.text.replaceAll('.', '').replaceAll(',', '')) ??
+                          final current = parseNominal(nominalInputCtrl.text) ??
                               0;
                           nominalInputCtrl.text = (current + val).toInt().toString();
                           setDialogState(() => errorText = null);
@@ -1216,7 +1199,7 @@ class _DetailTargetPageState extends State<DetailTargetPage> {
                           ),
                         ),
                         Text(
-                          formatRupiahTarget(_target.nominalTarget),
+                          formatRupiah(_target.nominalTarget),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
@@ -1235,7 +1218,7 @@ class _DetailTargetPageState extends State<DetailTargetPage> {
                               fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textDark),
                         ),
                         Text(
-                          formatRupiahTarget(_target.nominalTerkumpul),
+                          formatRupiah(_target.nominalTerkumpul),
                           style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
                         ),
                       ],
@@ -1260,10 +1243,10 @@ class _DetailTargetPageState extends State<DetailTargetPage> {
                     const SizedBox(height: 10),
                     _buildDetailRow('Sisa Waktu', '${_target.sisaHari} hari lagi'),
                     const SizedBox(height: 10),
-                    _buildDetailRow('Sisa Nominal', formatRupiahTarget(_target.sisaNominal)),
+                    _buildDetailRow('Sisa Nominal', formatRupiah(_target.sisaNominal)),
                     const SizedBox(height: 10),
                     _buildDetailRow(
-                        'Saran Alokasi Harian', '${formatRupiahTarget(_target.saranAlokasiHarian)} / hari'),
+                        'Saran Alokasi Harian', '${formatRupiah(_target.saranAlokasiHarian)} / hari'),
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 14),
                       child: Divider(color: AppColors.creamCard, thickness: 1.2),
@@ -1344,7 +1327,7 @@ class _DetailTargetPageState extends State<DetailTargetPage> {
                             ),
                             Text(
                               widget.isLimitAktif
-                                  ? 'Aktif (${formatRupiahTarget(widget.jumlahLimit)} / hari)'
+                                  ? 'Aktif (${formatRupiah(widget.jumlahLimit)} / hari)'
                                   : 'Belum diaktifkan',
                               style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                             ),
@@ -1473,7 +1456,7 @@ class _LimitPengeluaranHarianPageState extends State<LimitPengeluaranHarianPage>
   }
 
   double get _currentLimitVal =>
-      double.tryParse(_limitController.text.replaceAll('.', '').replaceAll(',', '')) ?? 100000.0;
+      parseNominal(_limitController.text) ?? 100000.0;
 
   Future<void> _simpanPengaturan() async {
     final limitVal = _currentLimitVal;
@@ -1670,12 +1653,12 @@ class _LimitPengeluaranHarianPageState extends State<LimitPengeluaranHarianPage>
                   Row(
                     children: [
                       Text(
-                        formatRupiahTarget(widget.pengeluaranHariIni),
+                        formatRupiah(widget.pengeluaranHariIni),
                         style: const TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textDark),
                       ),
                       Text(
-                        ' / ${formatRupiahTarget(limitVal)}',
+                        ' / ${formatRupiah(limitVal)}',
                         style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
                       ),
                     ],
@@ -1692,7 +1675,7 @@ class _LimitPengeluaranHarianPageState extends State<LimitPengeluaranHarianPage>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Notifikasi dikirim saat mencapai ${formatRupiahTarget(pemicuNominal)} ($_ambangPersen%)',
+                    'Notifikasi dikirim saat mencapai ${formatRupiah(pemicuNominal)} ($_ambangPersen%)',
                     style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                 ],
@@ -1775,7 +1758,7 @@ Future<void> tampilkanNotifikasiLimitPengeluaran(
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Limit harian hampir tercapai: ${formatRupiahTarget(totalHariIni)} dari ${formatRupiahTarget(limit)}.',
+              'Limit harian hampir tercapai: ${formatRupiah(totalHariIni)} dari ${formatRupiah(limit)}.',
               style: const TextStyle(color: Colors.white, fontSize: 12),
             ),
           ),
@@ -1810,7 +1793,7 @@ Future<void> tampilkanNotifikasiLimitPengeluaran(
           ),
           const SizedBox(height: 8),
           Text(
-            'Pengeluaran hari ini sudah mencapai $persen% dari limit harian. Sisa limit ${formatRupiahTarget(sisaLimit)}.',
+            'Pengeluaran hari ini sudah mencapai $persen% dari limit harian. Sisa limit ${formatRupiah(sisaLimit)}.',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
           ),
@@ -1826,7 +1809,7 @@ Future<void> tampilkanNotifikasiLimitPengeluaran(
           ),
           const SizedBox(height: 6),
           Text(
-            '${formatRupiahTarget(totalHariIni)} | ${formatRupiahTarget(limit)}',
+            '${formatRupiah(totalHariIni)} | ${formatRupiah(limit)}',
             style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textDark),
           ),
           const SizedBox(height: 20),

@@ -33,12 +33,10 @@ class LaporanController {
   // Versi String (YYYY-MM-DD)
   Map<String, String> hitungRentangPeriode(String periode) {
     final range = hitungRentangPeriodeDate(periode);
-    String fmt(DateTime d) =>
-        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
     return {
-      'startDate': fmt(range['startDate']!),
-      'endDate': fmt(range['endDate']!),
+      'startDate': formatTanggalApi(range['startDate']!),
+      'endDate': formatTanggalApi(range['endDate']!),
     };
   }
 
@@ -108,10 +106,10 @@ class LaporanController {
       final id = tx['id'] ?? '';
       final tgl = tx['tanggal'] ?? '';
       final jenis = tx['jenis'] ?? '';
-      final kat = (tx['kategori'] ?? '').toString().replaceAll(',', ' ');
-      final namaCatatan = (tx['nama_catatan'] ?? '').toString().replaceAll(',', ' ');
+      final kat = escapeCsv(tx['kategori']);
+      final namaCatatan = escapeCsv(tx['nama_catatan']);
       final nom = tx['jumlah'] ?? 0;
-      final desk = (tx['deskripsi'] ?? '').toString().replaceAll(',', ' ');
+      final desk = escapeCsv(tx['deskripsi']);
       buffer.writeln('$id,$tgl,$jenis,$kat,$namaCatatan,$nom,$desk');
     }
 
@@ -134,21 +132,6 @@ class LaporanController {
     required String periodeLabel,
   }) async {
     final pdf = pw.Document();
-
-    String rp(double val) {
-      final str = val.toInt().toString();
-      String res = '';
-      int c = 0;
-      for (int i = str.length - 1; i >= 0; i--) {
-        res = str[i] + res;
-        c++;
-        if (c == 3 && i > 0) {
-          res = '.$res';
-          c = 0;
-        }
-      }
-      return 'Rp $res';
-    }
 
 // Fungsi untuk membersihkan teks dari karakter yang tidak diinginkan sebelum dimasukkan ke PDF
     String bersihkanTeksPdf(dynamic input) {
@@ -184,17 +167,17 @@ class LaporanController {
               children: [
                 pw.Column(children: [
                   pw.Text('Total Pemasukan'),
-                  pw.Text(rp(totalPemasukan),
+                  pw.Text(formatRupiah(totalPemasukan),
                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                 ]),
                 pw.Column(children: [
                   pw.Text('Total Pengeluaran'),
-                  pw.Text(rp(totalPengeluaran),
+                  pw.Text(formatRupiah(totalPengeluaran),
                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                 ]),
                 pw.Column(children: [
                   pw.Text('Saldo'),
-                  pw.Text(rp(saldo),
+                  pw.Text(formatRupiah(saldo),
                       style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
                 ]),
               ],
@@ -214,7 +197,7 @@ class LaporanController {
                 final persen = totalPengeluaran > 0
                     ? ((e.value / totalPengeluaran) * 100).toStringAsFixed(1)
                     : '0.0';
-                return [e.key, rp(e.value), '$persen%'];
+                return [e.key, formatRupiah(e.value), '$persen%'];
               }).toList(),
             ),
           pw.SizedBox(height: 18),
@@ -240,7 +223,7 @@ class LaporanController {
                 tx['nama_catatan'] ?? '',
                 tx['jenis'] ?? '',
                 tx['kategori'] ?? '',
-                rp(nom),
+                formatRupiah(nom),
               ];
             }).toList(),
           ),

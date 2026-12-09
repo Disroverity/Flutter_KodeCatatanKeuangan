@@ -9,6 +9,7 @@ import '../controllers/target_controller.dart';
 import 'target_keuangan_page.dart';
 import 'profil_page.dart';
 import 'auth_page.dart';
+import '../utils/formatters.dart';
 
 class HomePage extends StatefulWidget {
   final User? user;
@@ -130,10 +131,6 @@ Future<void> _cekBadgeLimit({bool tampilkanJikaAda = false}) async {
   }
 
   int get _saldoTersedia => _totalPemasukan - _totalPengeluaran;
-
-  String _formatRupiah(int number) {
-    return 'Rp. ${number.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}';
-  }
 
   // Fungsi pindah ke tab Catatan Keuangan (indeks 0)
   void _bukaHalamanCatatan() {
@@ -400,8 +397,8 @@ Future<void> _cekBadgeLimit({bool tampilkanJikaAda = false}) async {
                     const SizedBox(height: 6),
                     Text(
                       _isSaldoHidden
-                          ? 'Rp. ••••••••'
-                          : _formatRupiah(_saldoTersedia),
+                          ? 'Rp ••••••••'
+                          : formatRupiah(_saldoTersedia),
                       style: const TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -453,7 +450,7 @@ Future<void> _cekBadgeLimit({bool tampilkanJikaAda = false}) async {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        _formatRupiah(_totalPemasukan),
+                        formatRupiah(_totalPemasukan),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -488,7 +485,7 @@ Future<void> _cekBadgeLimit({bool tampilkanJikaAda = false}) async {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        _formatRupiah(_totalPengeluaran),
+                        formatRupiah(_totalPengeluaran),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -589,7 +586,7 @@ Future<void> _cekBadgeLimit({bool tampilkanJikaAda = false}) async {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          '${isPemasukan ? '+' : '-'}${_formatRupiah(tx['jumlah'] as int)}',
+                          '${isPemasukan ? '+' : '-'}${formatRupiah(tx['jumlah'] as int)}',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,

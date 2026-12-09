@@ -4,6 +4,7 @@ import '../controllers/catatan_controller.dart';
 import '../models/catatan_keuangan.dart';
 import '../controllers/target_controller.dart';
 import 'target_keuangan_page.dart';
+import '../utils/formatters.dart';
 
 class AppColors {
   static const Color creamBackground = Color(0xFFFAF8F5);
@@ -76,21 +77,6 @@ class _CatatanKeuanganPageState extends State<CatatanKeuanganPage> {
   List get _filteredTransactions {
     if (_selectedFilter == 'Semua') return _transactions;
     return _transactions.where((tx) => tx['jenis'] == _selectedFilter).toList();
-  }
-
-  String _formatRupiah(double amount) {
-    String str = amount.toInt().toString();
-    String result = '';
-    int count = 0;
-    for (int i = str.length - 1; i >= 0; i--) {
-      result = str[i] + result;
-      count++;
-      if (count == 3 && i > 0) {
-        result = '.$result';
-        count = 0;
-      }
-    }
-    return 'Rp $result';
   }
 
   String _formatTanggal(DateTime date) {
@@ -339,7 +325,7 @@ class _CatatanKeuanganPageState extends State<CatatanKeuanganPage> {
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            _formatRupiah(preset['jumlah']),
+                                            formatRupiah(preset['jumlah']),
                                             style: const TextStyle(
                                               color: AppColors.textMuted,
                                               fontSize: 13,
@@ -546,7 +532,7 @@ class _CatatanKeuanganPageState extends State<CatatanKeuanganPage> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _formatRupiah(_catatanKeuangan.hitungSaldo()),
+                  formatRupiah(_catatanKeuangan.hitungSaldo()),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 26,
@@ -568,13 +554,13 @@ class _CatatanKeuanganPageState extends State<CatatanKeuanganPage> {
                     children: [
                       _buildMiniStat(
                         'Pemasukan',
-                        _formatRupiah(_catatanKeuangan.getTotalPemasukan()),
+                        formatRupiah(_catatanKeuangan.getTotalPemasukan()),
                         Icons.arrow_downward_rounded,
                       ),
                       Container(width: 1, height: 28, color: Colors.white30),
                       _buildMiniStat(
                         'Pengeluaran',
-                        _formatRupiah(_catatanKeuangan.getTotalPengeluaran()),
+                        formatRupiah(_catatanKeuangan.getTotalPengeluaran()),
                         Icons.arrow_upward_rounded,
                       ),
                     ],
@@ -797,7 +783,7 @@ class _CatatanKeuanganPageState extends State<CatatanKeuanganPage> {
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(
-                                      '${isPemasukan ? '+' : '-'}${_formatRupiah(tx['jumlah'])}',
+                                      '${isPemasukan ? '+' : '-'}${formatRupiah(tx['jumlah'])}',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 14,
@@ -1023,9 +1009,7 @@ class _FormTambahTransaksiPageState extends State<FormTambahTransaksiPage> {
 
     setState(() => _isSaving = true);
 
-    final double jumlah = double.parse(
-      _nominalController.text.replaceAll('.', '').replaceAll(',', ''),
-    );
+    final double jumlah = parseNominal(_nominalController.text)!;
 
     final hasil = await widget.controller.simpanClicked(
       catatanKeuangan: widget.catatanKeuangan,
@@ -1400,9 +1384,7 @@ class _EditPresetPageState extends State<EditPresetPage> {
 
   Future<void> _simpanPerubahanPreset() async {
     final nama = _namaController.text.trim();
-    final jumlah = double.tryParse(
-      _nominalController.text.replaceAll('.', '').replaceAll(',', ''),
-    );
+    final jumlah = parseNominal(_nominalController.text);
 
     if (nama.isEmpty || jumlah == null || jumlah <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1663,21 +1645,6 @@ class DetailTransaksiPage extends StatefulWidget {
 class _DetailTransaksiPageState extends State<DetailTransaksiPage> {
   bool _isDeleting = false;
 
-  String _formatRupiah(double jumlah) {
-    final intVal = jumlah.toInt().toString();
-    final buffer = StringBuffer();
-    int count = 0;
-    for (int i = intVal.length - 1; i >= 0; i--) {
-      buffer.write(intVal[i]);
-      count++;
-      if (count == 3 && i != 0) {
-        buffer.write('.');
-        count = 0;
-      }
-    }
-    return 'Rp. ${buffer.toString().split('').reversed.join()}';
-  }
-
   String _formatTanggal(DateTime date) {
     const bulan = [
       'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
@@ -1854,7 +1821,7 @@ class _DetailTransaksiPageState extends State<DetailTransaksiPage> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            '${isPemasukan ? '+' : '-'}${_formatRupiah(widget.transaksi['jumlah'])}',
+                            '${isPemasukan ? '+' : '-'}${formatRupiah(widget.transaksi['jumlah'])}',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 15,

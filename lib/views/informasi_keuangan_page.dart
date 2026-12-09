@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../controllers/laporan_controller.dart';
 import 'catatan_page.dart'; 
 import '../controllers/profil_controller.dart';
+import '../utils/formatters.dart';
 
 // =========================================================================
 // HALAMAN INFORMASI KEUANGAN UTAMA
@@ -60,22 +61,6 @@ class _InformasiKeuanganPageState extends State<InformasiKeuanganPage> {
         _isLoading = false;
       });
     }
-  }
-
-  String _formatRupiah(double amount) {
-    final isNeg = amount < 0;
-    final str = amount.abs().toInt().toString();
-    String result = '';
-    int count = 0;
-    for (int i = str.length - 1; i >= 0; i--) {
-      result = str[i] + result;
-      count++;
-      if (count == 3 && i > 0) {
-        result = '.$result';
-        count = 0;
-      }
-    }
-    return '${isNeg ? '-' : ''}Rp. $result';
   }
 
   @override
@@ -156,7 +141,7 @@ class _InformasiKeuanganPageState extends State<InformasiKeuanganPage> {
                   Expanded(
                     child: _buildSummaryBox(
                       label: 'Pemasukan',
-                      value: _formatRupiah(_totalPemasukan),
+                      value: formatRupiah(_totalPemasukan),
                       icon: Icons.arrow_upward_rounded,
                       iconColor: AppColors.incomeGreen,
                     ),
@@ -165,7 +150,7 @@ class _InformasiKeuanganPageState extends State<InformasiKeuanganPage> {
                   Expanded(
                     child: _buildSummaryBox(
                       label: 'Pengeluaran',
-                      value: _formatRupiah(_totalPengeluaran),
+                      value: formatRupiah(_totalPengeluaran),
                       icon: Icons.arrow_downward_rounded,
                       iconColor: AppColors.expenseRed,
                     ),
@@ -174,7 +159,7 @@ class _InformasiKeuanganPageState extends State<InformasiKeuanganPage> {
                   Expanded(
                     child: _buildSummaryBox(
                       label: 'Saldo',
-                      value: _formatRupiah(_saldo),
+                      value: formatRupiah(_saldo),
                       icon: Icons.account_balance_wallet_outlined,
                       iconColor: AppColors.babyBluePrimary,
                     ),
@@ -267,7 +252,7 @@ class _InformasiKeuanganPageState extends State<InformasiKeuanganPage> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    _formatRupiah(_totalPengeluaran),
+                                    formatRupiah(_totalPengeluaran),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
@@ -514,21 +499,6 @@ class _DetailGrafikPageState extends State<DetailGrafikPage> {
     }
   }
 
-  String _formatRupiah(double amount) {
-    final str = amount.abs().toInt().toString();
-    String result = '';
-    int count = 0;
-    for (int i = str.length - 1; i >= 0; i--) {
-      result = str[i] + result;
-      count++;
-      if (count == 3 && i > 0) {
-        result = '.$result';
-        count = 0;
-      }
-    }
-    return 'Rp. $result';
-  }
-
   String _formatShortDate(DateTime d) => '${d.day}/${d.month}/${d.year}';
 
   String _buildPeriodeLabel() {
@@ -715,7 +685,7 @@ class _DetailGrafikPageState extends State<DetailGrafikPage> {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 16),
                               child: Text(
-                                _formatRupiah(_totalPengeluaran),
+                                formatRupiah(_totalPengeluaran),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 11,
