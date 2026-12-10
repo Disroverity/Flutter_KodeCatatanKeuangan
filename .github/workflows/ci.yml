@@ -1,0 +1,27 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Ambil dependensi
+        run: flutter pub get
+
+      # Hanya ERROR yang menggagalkan build; info/warning lama tidak memblokir.
+      - name: Analisis statis
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Jalankan tes
+        run: flutter test
