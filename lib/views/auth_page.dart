@@ -15,6 +15,9 @@ class _AuthPageState extends State<AuthPage> {
   bool _isLoginTab = true; 
   final AuthController _authController = AuthController();
   bool _isLoading = false;
+  bool _sembunyikanPasswordLogin = true;
+  bool _sembunyikanPasswordDaftar = true;
+  bool _sembunyikanKonfirmasiDaftar = true;
 
   final TextEditingController _loginUsernameController = TextEditingController();
   final TextEditingController _loginPasswordController = TextEditingController();
@@ -108,7 +111,7 @@ class _AuthPageState extends State<AuthPage> {
               children: [
                 const SizedBox(height: 20),
 
-                // 1. Judul Utama Aplikasi (Paling Atas) - Selalu "FinFlow"
+                // 1. Judul Utama Aplikasi (Paling Atas) - "FinFlow"
                 Text(
                   'FinFlow',
                   style: const TextStyle(
@@ -160,6 +163,31 @@ class _AuthPageState extends State<AuthPage> {
     );
   }
 
+  // Kolom password dengan tombol mata untuk menampilkan / menyembunyikan teks yang diketik.
+  Widget _kolomPassword({
+    required TextEditingController controller,
+    required String label,
+    required bool tersembunyi,
+    required VoidCallback onToggle,
+    IconData? ikonAwal,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: tersembunyi,
+      autocorrect: false,
+      enableSuggestions: false,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: ikonAwal == null ? null : Icon(ikonAwal),
+        suffixIcon: IconButton(
+          tooltip: tersembunyi ? 'Tampilkan password' : 'Sembunyikan password',
+          icon: Icon(tersembunyi ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+          onPressed: onToggle,
+        ),
+      ),
+    );
+  }
+
   Widget _buildLoginForm() {
     return Column(
       children: [
@@ -168,10 +196,12 @@ class _AuthPageState extends State<AuthPage> {
           decoration: const InputDecoration(labelText: 'Username', prefixIcon: Icon(Icons.person_outline)),
         ),
         const SizedBox(height: 12),
-        TextField(
+        _kolomPassword(
           controller: _loginPasswordController,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Password', prefixIcon: Icon(Icons.lock_outline)),
+          label: 'Password',
+          ikonAwal: Icons.lock_outline,
+          tersembunyi: _sembunyikanPasswordLogin,
+          onToggle: () => setState(() => _sembunyikanPasswordLogin = !_sembunyikanPasswordLogin),
         ),
         const SizedBox(height: 20),
         SizedBox(
@@ -203,16 +233,18 @@ class _AuthPageState extends State<AuthPage> {
           decoration: const InputDecoration(labelText: 'Username'),
         ),
         const SizedBox(height: 12),
-        TextField(
+        _kolomPassword(
           controller: _regPasswordController,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Password'),
+          label: 'Password',
+          tersembunyi: _sembunyikanPasswordDaftar,
+          onToggle: () => setState(() => _sembunyikanPasswordDaftar = !_sembunyikanPasswordDaftar),
         ),
         const SizedBox(height: 12),
-        TextField(
+        _kolomPassword(
           controller: _regConfPasswordController,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Konfirmasi Password'),
+          label: 'Konfirmasi Password',
+          tersembunyi: _sembunyikanKonfirmasiDaftar,
+          onToggle: () => setState(() => _sembunyikanKonfirmasiDaftar = !_sembunyikanKonfirmasiDaftar),
         ),
         const SizedBox(height: 20),
         SizedBox(
