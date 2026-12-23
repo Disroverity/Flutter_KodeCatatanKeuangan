@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/catatan_controller.dart';
 import '../../config/app_colors.dart';
+import '../../utils/formatters.dart';
+import '../../utils/ribuan_input_formatter.dart';
 
 // =========================================================================
 // HALAMAN EDIT TRANSAKSI (PRE-FILLED DATA SEBELUMNYA)
@@ -55,7 +57,7 @@ class _EditTransaksiPageState extends State<EditTransaksiPage> {
     _namaController = TextEditingController(text: widget.transaksi['nama_catatan'] ?? '');
     final double nominalAwal = double.tryParse(widget.transaksi['jumlah'].toString()) ?? 0.0;
     _nominalController = TextEditingController(
-      text: nominalAwal.toInt().toString(),
+      text: formatRibuan(nominalAwal),
     );
     _deskripsiController = TextEditingController(text: widget.transaksi['deskripsi'] ?? '');
   }
@@ -245,6 +247,7 @@ class _EditTransaksiPageState extends State<EditTransaksiPage> {
             TextField(
               controller: _nominalController,
               keyboardType: TextInputType.number,
+              inputFormatters: const [RibuanInputFormatter(maxDigits: 10)],
               decoration: InputDecoration(
                 hintText: 'Masukkan nominal',
                 prefixText: 'Rp ',

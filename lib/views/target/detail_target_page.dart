@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../controllers/target_controller.dart';
 import '../../models/target_keuangan.dart';
 import '../../utils/formatters.dart';
+import '../../utils/ribuan_input_formatter.dart';
 import '../../config/app_colors.dart';
 import 'limit_pengeluaran_harian_page.dart';
 import 'tambah_target_page.dart';
@@ -123,10 +124,11 @@ class _DetailTargetPageState extends State<DetailTargetPage> {
                   TextField(
                     controller: nominalInputCtrl,
                     keyboardType: TextInputType.number,
+                    inputFormatters: const [RibuanInputFormatter(maxDigits: 13)],
                     autofocus: true,
                     decoration: InputDecoration(
                       labelText: 'Nominal Tambahan',
-                      hintText: 'Contoh: 100000',
+                      hintText: 'Contoh: 100.000',
                       prefixText: 'Rp ',
                       errorText: errorText,
                       filled: true,
@@ -157,7 +159,7 @@ class _DetailTargetPageState extends State<DetailTargetPage> {
                         onPressed: () {
                           final current = parseNominal(nominalInputCtrl.text) ??
                               0;
-                          nominalInputCtrl.text = (current + val).toInt().toString();
+                          nominalInputCtrl.text = formatRibuan(current + val);
                           setDialogState(() => errorText = null);
                         },
                       );

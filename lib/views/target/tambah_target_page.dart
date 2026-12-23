@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../controllers/target_controller.dart';
 import '../../models/target_keuangan.dart';
 import '../../utils/formatters.dart';
+import '../../utils/ribuan_input_formatter.dart';
 import '../../config/app_colors.dart';
 
 // =========================================================================
@@ -42,9 +43,9 @@ class _TambahTargetPageState extends State<TambahTargetPage> {
     _jenisTarget = t?.jenis ?? 'Tabungan';
     _namaController = TextEditingController(text: t?.namaTarget ?? '');
     _nominalController = TextEditingController(
-        text: t != null ? t.nominalTarget.toInt().toString() : '');
+        text: t != null ? formatRibuan(t.nominalTarget) : '');
     _terkumpulController = TextEditingController(
-        text: t != null ? t.nominalTerkumpul.toInt().toString() : '0');
+        text: t != null ? formatRibuan(t.nominalTerkumpul) : '0');
     _keteranganController = TextEditingController(text: t?.keterangan ?? '');
     _tenggat = t?.tenggat;
     _batasiHarian = t?.batasiHarian ?? false;
@@ -248,8 +249,9 @@ class _TambahTargetPageState extends State<TambahTargetPage> {
             TextField(
               controller: _nominalController,
               keyboardType: TextInputType.number,
+              inputFormatters: const [RibuanInputFormatter(maxDigits: 13)],
               decoration: InputDecoration(
-                hintText: '5000000',
+                hintText: '5.000.000',
                 prefixText: 'Rp ',
                 filled: true,
                 fillColor: Colors.white,
@@ -272,6 +274,7 @@ class _TambahTargetPageState extends State<TambahTargetPage> {
             TextField(
               controller: _terkumpulController,
               keyboardType: TextInputType.number,
+              inputFormatters: const [RibuanInputFormatter(maxDigits: 13)],
               decoration: InputDecoration(
                 hintText: '0',
                 prefixText: 'Rp ',
