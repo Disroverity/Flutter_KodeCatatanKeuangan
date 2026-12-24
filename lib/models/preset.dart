@@ -1,21 +1,38 @@
 class Preset {
-  int? presetId;
-  String userId;
-  String jenis;
-  String namaCatatan;
-  double jumlah;
-  String kategori;
-  String deskripsi;
+  // Atribut Private (-)
+  final int? _presetId;
+  final String _userId;
+  final String _jenis;
+  final String _namaCatatan;
+  final double _jumlah;
+  final String _kategori;
+  final String _deskripsi;
 
+  // Constructor
   Preset({
-    this.presetId,
-    required this.userId,
-    required this.jenis,
-    required this.namaCatatan,
-    required this.jumlah,
-    required this.kategori,
-    this.deskripsi = '',
-  });
+    int? presetId,
+    required String userId,
+    required String jenis,
+    required String namaCatatan,
+    required double jumlah,
+    required String kategori,
+    String deskripsi = '',
+  })  : _presetId = presetId,
+        _userId = userId,
+        _jenis = jenis,
+        _namaCatatan = namaCatatan,
+        _jumlah = jumlah,
+        _kategori = kategori,
+        _deskripsi = deskripsi;
+
+  // Public Getters (+)
+  int? get presetId => _presetId;
+  String get userId => _userId;
+  String get jenis => _jenis;
+  String get namaCatatan => _namaCatatan;
+  double get jumlah => _jumlah;
+  String get kategori => _kategori;
+  String get deskripsi => _deskripsi;
 
   factory Preset.fromJson(Map json) {
     return Preset(
@@ -31,13 +48,13 @@ class Preset {
 
   Map toJson() {
     return {
-      'preset_id': presetId,
-      'user_id': userId,
-      'jenis': jenis,
-      'nama_catatan': namaCatatan,
-      'jumlah': jumlah,
-      'kategori': kategori,
-      'deskripsi': deskripsi,
+      'preset_id': _presetId,
+      'user_id': _userId,
+      'jenis': _jenis,
+      'nama_catatan': _namaCatatan,
+      'jumlah': _jumlah,
+      'kategori': _kategori,
+      'deskripsi': _deskripsi,
     };
   }
 }

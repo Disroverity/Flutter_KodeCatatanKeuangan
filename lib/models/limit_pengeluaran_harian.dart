@@ -6,6 +6,8 @@ class LimitPengeluaranHarian {
   final double _terpakaiHariIni;
   final DateTime? _tanggal;
   final bool _aktif;
+  final int _ambangPersen;
+  final bool _notifPush;
 
   // Constructor
   LimitPengeluaranHarian({
@@ -15,12 +17,16 @@ class LimitPengeluaranHarian {
     double terpakaiHariIni = 0,
     DateTime? tanggal,
     bool aktif = true,
+    int ambangPersen = 80,
+    bool notifPush = true,
   })  : _limitId = limitId,
         _userId = userId,
         _nominalLimit = nominalLimit,
         _terpakaiHariIni = terpakaiHariIni,
         _tanggal = tanggal,
-        _aktif = aktif;
+        _aktif = aktif,
+        _ambangPersen = ambangPersen,
+        _notifPush = notifPush;
 
   // Public Getters (+)
   int? get limitId => _limitId;
@@ -29,6 +35,8 @@ class LimitPengeluaranHarian {
   double get terpakaiHariIni => _terpakaiHariIni;
   DateTime? get tanggal => _tanggal;
   bool get aktif => _aktif;
+  int get ambangPersen => _ambangPersen;
+  bool get notifPush => _notifPush;
 
   double get sisaLimit =>
       (_nominalLimit - _terpakaiHariIni) < 0 ? 0 : _nominalLimit - _terpakaiHariIni;

@@ -5,6 +5,7 @@ class User {
   final String _email;
   final String? _nomorTelepon;
   final String? _fotoProfil;
+  final bool _notifAktif;
 
   // Constructor
   User({
@@ -14,12 +15,14 @@ class User {
     required String email,
     String? nomorTelepon,
     String? fotoProfil,
+    bool notifAktif = true,
   })  : _userId = userId,
         _namaLengkap = namaLengkap,
         _username = username,
         _email = email,
         _nomorTelepon = nomorTelepon,
-        _fotoProfil = fotoProfil;
+        _fotoProfil = fotoProfil,
+        _notifAktif = notifAktif;
 
   // Public Getters (+)
   String? get userId => _userId;
@@ -28,6 +31,7 @@ class User {
   String get email => _email;
   String? get nomorTelepon => _nomorTelepon;
   String? get fotoProfil => _fotoProfil;
+  bool get notifAktif => _notifAktif;
 
   // Method copyWith untuk membuat salinan User dengan beberapa field yang diperbarui
   User copyWith({
@@ -37,6 +41,7 @@ class User {
     String? email,
     String? nomorTelepon,
     String? fotoProfil,
+    bool? notifAktif,
   }) {
     return User(
       userId: userId ?? _userId,
@@ -45,6 +50,7 @@ class User {
       email: email ?? _email,
       nomorTelepon: nomorTelepon ?? _nomorTelepon,
       fotoProfil: fotoProfil ?? _fotoProfil,
+      notifAktif: notifAktif ?? _notifAktif,
     );
   }
 
@@ -57,6 +63,9 @@ class User {
       email: (json['email'] ?? '').toString(),
       nomorTelepon: (json['no_telp'] ?? json['nomor_telepon'])?.toString(),
       fotoProfil: json['foto_profil']?.toString(),
+      notifAktif: json['notif_aktif'] == null
+          ? true
+          : (json['notif_aktif'] == 1 || json['notif_aktif'] == true),
     );
   }
 
@@ -68,6 +77,7 @@ class User {
       'email': _email,
       'no_telp': _nomorTelepon,
       'foto_profil': _fotoProfil,
+      'notif_aktif': _notifAktif,
     };
   }
 }

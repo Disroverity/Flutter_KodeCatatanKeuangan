@@ -1,25 +1,46 @@
 class TargetKeuangan {
-  final int targetId;
-  final String userId;
-  final String jenis; // 'Tabungan' atau 'Penghasilan'
-  final String namaTarget;
-  final double nominalTarget;
-  final double nominalTerkumpul;
-  final DateTime tenggat;
-  final String keterangan;
-  final bool batasiHarian;
+  // Atribut Private (-)
+  final int _targetId;
+  final String _userId;
+  final String _jenis; // 'Tabungan' atau 'Penghasilan'
+  final String _namaTarget;
+  final double _nominalTarget;
+  final double _nominalTerkumpul;
+  final DateTime _tenggat;
+  final String _keterangan;
+  final bool _batasiHarian;
 
+  // Constructor
   TargetKeuangan({
-    required this.targetId,
-    required this.userId,
-    required this.jenis,
-    required this.namaTarget,
-    required this.nominalTarget,
-    required this.nominalTerkumpul,
-    required this.tenggat,
-    this.keterangan = '',
-    this.batasiHarian = false,
-  });
+    required int targetId,
+    required String userId,
+    required String jenis,
+    required String namaTarget,
+    required double nominalTarget,
+    required double nominalTerkumpul,
+    required DateTime tenggat,
+    String keterangan = '',
+    bool batasiHarian = false,
+  })  : _targetId = targetId,
+        _userId = userId,
+        _jenis = jenis,
+        _namaTarget = namaTarget,
+        _nominalTarget = nominalTarget,
+        _nominalTerkumpul = nominalTerkumpul,
+        _tenggat = tenggat,
+        _keterangan = keterangan,
+        _batasiHarian = batasiHarian;
+
+  // Public Getters (+)
+  int get targetId => _targetId;
+  String get userId => _userId;
+  String get jenis => _jenis;
+  String get namaTarget => _namaTarget;
+  double get nominalTarget => _nominalTarget;
+  double get nominalTerkumpul => _nominalTerkumpul;
+  DateTime get tenggat => _tenggat;
+  String get keterangan => _keterangan;
+  bool get batasiHarian => _batasiHarian;
 
   factory TargetKeuangan.fromJson(Map<String, dynamic> json) {
     return TargetKeuangan(
@@ -37,18 +58,18 @@ class TargetKeuangan {
 
   // Persentase pencapaian (0.0 - 1.0)
   double get rasioPencapaian {
-    if (nominalTarget <= 0) return 0.0;
-    return (nominalTerkumpul / nominalTarget).clamp(0.0, 1.0);
+    if (_nominalTarget <= 0) return 0.0;
+    return (_nominalTerkumpul / _nominalTarget).clamp(0.0, 1.0);
   }
 
   int get persenTercapai => (rasioPencapaian * 100).round();
 
-  double get sisaNominal => (nominalTarget - nominalTerkumpul).clamp(0.0, double.infinity);
+  double get sisaNominal => (_nominalTarget - _nominalTerkumpul).clamp(0.0, double.infinity);
 
   int get sisaHari {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final deadline = DateTime(tenggat.year, tenggat.month, tenggat.day);
+    final deadline = DateTime(_tenggat.year, _tenggat.month, _tenggat.day);
     final diff = deadline.difference(today).inDays;
     return diff < 0 ? 0 : diff;
   }
