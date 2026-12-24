@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/catatan_controller.dart';
 import '../../utils/formatters.dart';
+import '../../utils/ribuan_input_formatter.dart';
 import '../../config/app_colors.dart';
 
 class EditPresetPage extends StatefulWidget {
@@ -33,7 +34,7 @@ class _EditPresetPageState extends State<EditPresetPage> {
       text: widget.preset['nama_catatan'] ?? '',
     );
     _nominalController = TextEditingController(
-      text: (widget.preset['jumlah'] as double).toInt().toString(),
+      text: formatRibuan(widget.preset['jumlah'] as double),
     );
     _deskripsiController = TextEditingController(
       text: widget.preset['deskripsi'] ?? '',
@@ -183,6 +184,7 @@ class _EditPresetPageState extends State<EditPresetPage> {
             TextField(
               controller: _nominalController,
               keyboardType: TextInputType.number,
+              inputFormatters: const [RibuanInputFormatter(maxDigits: 10)],
               decoration: InputDecoration(
                 hintText: 'Masukkan nominal',
                 prefixText: 'Rp ',

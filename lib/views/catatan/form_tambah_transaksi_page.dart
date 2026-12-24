@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/catatan_controller.dart';
 import '../../models/catatan_keuangan.dart';
+import 'package:flutter/services.dart';
+
 import '../../utils/formatters.dart';
+import '../../utils/ribuan_input_formatter.dart';
 import '../../config/app_colors.dart';
 
 class FormTambahTransaksiPage extends StatefulWidget {
@@ -278,8 +281,9 @@ class _FormTambahTransaksiPageState extends State<FormTambahTransaksiPage> {
             _buildLabel('Jumlah'),
             _buildTextField(
               controller: _nominalController,
-              hint: 'Masukkan nominal (contoh: 50000)',
+              hint: 'Masukkan nominal (contoh: 50.000)',
               keyboardType: TextInputType.number,
+              inputFormatters: const [RibuanInputFormatter(maxDigits: 10)],
               prefixText: 'Rp ',
             ),
             if (isPengeluaran) ...[
@@ -462,12 +466,14 @@ class _FormTambahTransaksiPageState extends State<FormTambahTransaksiPage> {
     required TextEditingController controller,
     required String hint,
     TextInputType keyboardType = TextInputType.text,
+    List<TextInputFormatter>? inputFormatters,
     String? prefixText,
     int maxLines = 1,
   }) {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
       maxLines: maxLines,
       decoration: InputDecoration(
         hintText: hint,

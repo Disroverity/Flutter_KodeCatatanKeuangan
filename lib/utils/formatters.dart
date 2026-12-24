@@ -6,12 +6,21 @@ String formatRupiah(num value) {
   if (value is double && !value.isFinite) return 'Rp 0';
   final nilai = value.abs().toInt();
   final negatif = value < 0 && nilai != 0;
-  final dipisah = nilai.toString().replaceAllMapped(
-        RegExp(r'\B(?=(\d{3})+(?!\d))'),
-        (_) => '.',
-      );
-  return '${negatif ? '-' : ''}Rp $dipisah';
+  return '${negatif ? '-' : ''}Rp ${_pisahRibuan(nilai)}';
 }
+
+/// Mengubah angka menjadi teks dengan titik pemisah ribuan tanpa awalan "Rp",
+/// untuk mengisi kolom input nominal: 1500000 -> "1.500.000". Pecahan dipotong;
+/// nilai negatif atau tak hingga dianggap 0.
+String formatRibuan(num value) {
+  if (value is double && !value.isFinite) return '0';
+  return _pisahRibuan(value < 0 ? 0 : value.toInt());
+}
+
+String _pisahRibuan(int nilai) => nilai.toString().replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (_) => '.',
+    );
 
 /// Format tanggal untuk API: yyyy-MM-dd (memakai tanggal lokal perangkat).
 String formatTanggalApi(DateTime d) {

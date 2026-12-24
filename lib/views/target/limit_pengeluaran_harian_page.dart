@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/target_controller.dart';
 import '../../utils/formatters.dart';
+import '../../utils/ribuan_input_formatter.dart';
 import '../../config/app_colors.dart';
 
 // =========================================================================
@@ -42,7 +43,7 @@ class _LimitPengeluaranHarianPageState extends State<LimitPengeluaranHarianPage>
   void initState() {
     super.initState();
     _aktifLimit = widget.initialAktif;
-    _limitController = TextEditingController(text: widget.initialLimit.toInt().toString());
+    _limitController = TextEditingController(text: formatRibuan(widget.initialLimit));
     _ambangPersen = widget.initialAmbang;
     _notifPush = widget.initialNotifPush;
   }
@@ -149,6 +150,7 @@ class _LimitPengeluaranHarianPageState extends State<LimitPengeluaranHarianPage>
             TextField(
               controller: _limitController,
               keyboardType: TextInputType.number,
+              inputFormatters: const [RibuanInputFormatter(maxDigits: 13)],
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 prefixText: 'Rp ',
