@@ -2,11 +2,17 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
 import '../utils/api_client.dart';
+import '../utils/berkas_penyimpan.dart';
 import '../utils/formatters.dart';
 
 class LaporanController {
+  /// [penyimpan] dapat diganti pada pengujian; bawaannya membuka dialog "Simpan sebagai".
+  LaporanController({PenyimpanBerkas? penyimpan})
+      : _penyimpan = penyimpan ?? simpanBerkasDenganDialog;
+
+  final PenyimpanBerkas _penyimpan;
+
   // Hitung rentang tanggal dari pilihan periode ('Hari ini' / 'Minggu ini' / 'Bulan ini')
   Map<String, DateTime> hitungRentangPeriodeDate(String periode) {
     final now = DateTime.now();
@@ -94,7 +100,7 @@ class LaporanController {
   }
 
   //exportToCSV() -> generateFileDocument()
-  Future<String> exportToCSV({
+  Future<HasilEkspor> exportToCSV({
     required List transaksi,
     required String periodeLabel,
   }) async {
@@ -114,14 +120,14 @@ class LaporanController {
 
     final bytes = Uint8List.fromList(utf8.encode(buffer.toString()));
     final fileName =
-        'Laporan_Keuangan_${periodeLabel.replaceAll(' ', '_')}.csv';
+        'Laporan_Keuangan_${namaBerkasAman(periodeLabel)}.csv';
 
-    await Printing.sharePdf(bytes: bytes, filename: fileName);
-    return fileName;
+    final status = await _penyimpan(fileName, bytes);
+    return HasilEkspor(namaBerkas: fileName, status: status);
   }
 
   // exportToPDF() -> generateFileDocument()
-  Future<String> exportToPDF({
+  Future<HasilEkspor> exportToPDF({
     required double totalPemasukan,
     required double totalPengeluaran,
     required double saldo,
@@ -277,9 +283,9 @@ class LaporanController {
 
     final bytes = await pdf.save();
     final fileName =
-        'Ringkasan_Keuangan_${periodeLabel.replaceAll(' ', '_')}.pdf';
+        'Ringkasan_Keuangan_${namaBerkasAman(periodeLabel)}.pdf';
 
-    await Printing.sharePdf(bytes: bytes, filename: fileName);
-    return fileName;
+    final status = await _penyimpan(fileName, bytes);
+    return HasilEkspor(namaBerkas: fileName, status: status);
   }
 }
