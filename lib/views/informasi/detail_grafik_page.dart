@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/laporan_controller.dart';
 import '../../controllers/profil_controller.dart';
+import '../../utils/berkas_penyimpan.dart';
 import '../../utils/formatters.dart';
 import '../../config/app_colors.dart';
 import 'donut_chart_painter.dart';
@@ -135,31 +136,51 @@ class _DetailGrafikPageState extends State<DetailGrafikPage> {
     setState(() => _isExporting = true);
     final label =
         '${_formatShortDate(_startDate)} - ${_formatShortDate(_endDate)}';
-    final fileName = await _controller.exportToCSV(
+    final hasil = await _controller.exportToCSV(
       transaksi: _transaksiList,
       periodeLabel: label,
     );
-    setState(() => _isExporting = false);
+    if (mounted) setState(() => _isExporting = false);
+    if (!mounted) return;
 
-    if (mounted) {
-      // Catat aktivitas ekspor CSV ke Log Aktivitas secara real-time
+    // Catat aktivitas hanya bila berkas benar-benar tersimpan
+    if (hasil.tersimpan) {
       await ProfilController.catatAktivitas(
         userId: widget.userId,
         modul: 'Informasi Keuangan',
         aksi: 'Unduh Laporan CSV',
-        detail: 'Periode: $label ($fileName)',
+        detail: 'Periode: $label (${hasil.namaBerkas})',
       );
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Laporan CSV "$fileName" berhasil dibuat!'),
-          backgroundColor: AppColors.babyBluePrimary,
-          behavior: SnackBarBehavior.floating,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      );
+      if (!mounted) return;
     }
+
+    _tampilkanHasilEkspor(hasil, 'CSV');
+  }
+
+  // Pesan hasil ekspor: berhasil disimpan, dibatalkan pengguna, atau gagal.
+  void _tampilkanHasilEkspor(HasilEkspor hasil, String jenis) {
+    final String pesan;
+    final Color warna;
+    switch (hasil.status) {
+      case HasilSimpan.tersimpan:
+        pesan = 'Laporan $jenis "${hasil.namaBerkas}" berhasil disimpan!';
+        warna = AppColors.babyBluePrimary;
+      case HasilSimpan.dibatalkan:
+        pesan = 'Penyimpanan laporan $jenis dibatalkan.';
+        warna = AppColors.textMuted;
+      case HasilSimpan.gagal:
+        pesan = 'Gagal menyimpan laporan $jenis. Silakan coba lagi.';
+        warna = AppColors.expenseRed;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(pesan),
+        backgroundColor: warna,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
   }
 
   // Btn_PDF: Ekspor Ringkasan (PDF)
@@ -170,7 +191,7 @@ class _DetailGrafikPageState extends State<DetailGrafikPage> {
 
     final logs = await ProfilController().getActivityLogs(widget.userId);
 
-    final fileName = await _controller.exportToPDF(
+    final hasil = await _controller.exportToPDF(
       totalPemasukan: _totalPemasukan,
       totalPengeluaran: _totalPengeluaran,
       saldo: _saldo,
@@ -179,26 +200,20 @@ class _DetailGrafikPageState extends State<DetailGrafikPage> {
       auditLogs: logs,
       periodeLabel: label,
     );
-    setState(() => _isExporting = false);
-
+    if (mounted) setState(() => _isExporting = false);
     if (!mounted) return;
 
-    await ProfilController.catatAktivitas(
-      userId: widget.userId,
-      modul: 'Informasi Keuangan',
-      aksi: 'Ekspor Laporan Transparan PDF',
-      detail: 'Periode: $label ($fileName)',
-    );
+    if (hasil.tersimpan) {
+      await ProfilController.catatAktivitas(
+        userId: widget.userId,
+        modul: 'Informasi Keuangan',
+        aksi: 'Ekspor Laporan Transparan PDF',
+        detail: 'Periode: $label (${hasil.namaBerkas})',
+      );
+      if (!mounted) return;
+    }
 
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Laporan PDF transparan "$fileName" berhasil diekspor!'),
-        backgroundColor: AppColors.babyBluePrimary,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
+    _tampilkanHasilEkspor(hasil, 'PDF');
   }
 
   @override
